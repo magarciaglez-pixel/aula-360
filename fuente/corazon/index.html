@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viaje al interior del corazón</title>
+<meta name="claude:search" content="Visita inmersiva en 3D al corazón humano para clase de Biología, en español. Se recorren nueve paradas siguiendo la sangre por aurículas, ventrículos, arteria pulmonar, un alvéolo y la aorta, con válvulas que laten y ocho preguntas. Funciona con gafas de realidad virtual desde el navegador (WebXR) y también en pantalla.">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#1c0610;color:#2b0812;font:16px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+#cargando{position:fixed;inset:0;display:grid;place-content:center;color:#fff;font-size:22px;padding:24px;text-align:center}
+#panel{position:fixed;right:20px;top:20px;bottom:20px;width:410px;background:#fff;border-radius:20px;padding:20px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+body:not(.listo) #panel{visibility:hidden}
+h1{font-size:30px;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+#paso{color:#6d4450;font-size:15px}
+#chip{align-self:flex-start;color:#fff;font-size:15px;font-weight:600;padding:3px 13px;border-radius:99px}
+#preg{font-weight:700;font-size:18px;line-height:1.35}
+#ops{display:grid;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 14px;border:0;border-radius:11px;background:#f8dfe1;color:#2b0812;cursor:pointer;text-align:left}
+button:hover:not(:disabled){background:#f1c6ca}
+button:focus-visible,#c:focus-visible{outline:3px solid #4b3a8f;outline-offset:2px}
+button:disabled{cursor:default;color:#6d4450}
+#ops .si{background:#0d6b4a;color:#fff}#ops .no{background:#ead9dc}
+#exp:empty{display:none}
+#vr,#sig{background:#b3152b;color:#fff;text-align:center}
+#vr:hover,#sig:hover:not(:disabled){background:#8f0d20}
+#vr{font-size:18px;min-height:54px}
+[hidden]{display:none!important}
+#aviso{font-size:15px;color:#6d4450}
+#nav{display:flex;gap:8px;margin-top:auto}#ant{flex:none}#sig{flex:1}
+#mapa{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+#mapa button{padding:0;text-align:center;font-size:15px}
+#mapa .h{background:#cfe8dd}#mapa [aria-current]{background:#2b0812;color:#fff}
+#extra{display:flex;gap:8px}#extra button{flex:1;text-align:center;font-size:15px;background:#f3ecee}
+@media(max-width:759px){#panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:56dvh;border-radius:20px 20px 0 0;padding:16px 16px 20px;gap:10px}h1{font-size:26px}body{font-size:16px}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Escena en tres dimensiones. Usa las flechas para mirar alrededor."></canvas>
+<div id="cargando" role="status">Preparando el corazón…</div>
+<main id="panel">
+<p id="paso"></p><h1 id="tit"></h1><p id="chip"></p>
+<p id="txt"></p>
+<button id="vr" hidden>Entrar con las gafas</button><p id="aviso"></p>
+<p id="preg"></p><div id="ops"></div><p id="exp" role="status"></p>
+<div id="nav"><button id="ant">Anterior</button><button id="sig"></button></div>
+<div id="mapa" role="group" aria-label="Ir a una parada"></div>
+<div id="extra"><button id="son">Oír el latido</button><button id="voz" hidden>Leer en voz alta</button></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ───────── 1. Contenido: textos y preguntas (se pueden editar aquí) ───────── */
+const STOPS = [
+ { t:'El corazón por fuera', s:'mix', room:'ext',
+   x:'Mide más o menos lo que tu puño y late unas 100\u00a0000 veces al día. En realidad son dos bombas unidas: la derecha envía sangre a los pulmones y la izquierda, al resto del cuerpo.',
+   q:'Lo estás mirando de frente. ¿Dónde queda su lado derecho?', o:['A mi derecha','A mi izquierda','Detrás'], k:1,
+   e:'El lado derecho se nombra desde la persona a la que pertenece, como si la tuvieras enfrente.' },
+ { t:'Aurícula derecha', s:'low', room:'ra',
+   x:'Aquí llega la sangre que ya ha repartido oxígeno. Entra por dos grandes venas: la cava superior, arriba, y la cava inferior, abajo. Delante tienes la válvula tricúspide.',
+   q:'¿De dónde viene la sangre que entra aquí?', o:['De los pulmones','Del ventrículo izquierdo','Del resto del cuerpo'], k:2,
+   e:'Las venas cavas recogen la sangre de todo el cuerpo, menos la de los pulmones.' },
+ { t:'Ventrículo derecho', s:'low', room:'rv',
+   x:'Has cruzado la válvula tricúspide. Fíjate en las cuerdas que la unen a los músculos de la pared: se tensan cada vez que el ventrículo se contrae.',
+   q:'¿Para qué sirven esas cuerdas?', o:['Evitan que la válvula se dé la vuelta','Llevan oxígeno a la válvula','Abren la válvula tirando de ella'], k:0,
+   e:'Sujetan los bordes para que la válvula cierre bien y la sangre no vuelva a la aurícula.' },
+ { t:'Arteria pulmonar', s:'low', room:'pa',
+   x:'Has salido del corazón por la válvula pulmonar. El vaso se divide en dos ramas, una para cada pulmón. Es una arteria, aunque lleva sangre pobre en oxígeno.',
+   q:'Entonces, ¿por qué se llama arteria?', o:['Porque su sangre es más clara','Porque sale del corazón','Porque es más larga que una vena'], k:1,
+   e:'Las arterias salen del corazón y las venas llegan a él. El oxígeno que lleven no cambia su nombre.' },
+ { t:'En el pulmón: un alvéolo', s:'mix', room:'alv',
+   x:'Un alvéolo es una bolsita de aire rodeada de capilares finísimos. Sigue los glóbulos rojos: su color cambia mientras lo rodean.',
+   q:'¿Qué ocurre en este lugar?', o:['La sangre toma CO₂ y suelta oxígeno','La sangre se filtra y se limpia de sales','La sangre toma oxígeno y suelta CO₂'], k:2,
+   e:'El oxígeno pasa del aire a la sangre y el CO₂ hace el camino contrario, hacia el aire que expulsas.' },
+ { t:'Aurícula izquierda', s:'high', room:'la',
+   x:'De vuelta al corazón, ahora por su lado izquierdo. La sangre llega de los pulmones cargada de oxígeno. Mira a tu alrededor y busca por dónde entra.',
+   q:'¿Cuántas venas pulmonares encuentras?', o:['Cuatro','Dos','Seis'], k:0,
+   e:'Lo habitual es que sean cuatro: dos de cada pulmón. La abertura de delante es la válvula mitral.' },
+ { t:'Ventrículo izquierdo', s:'high', room:'lv',
+   x:'Es la cámara más potente. Su pared es unas tres veces más gruesa que la del ventrículo derecho. Entras por la válvula mitral y saldrás por la aórtica.',
+   q:'¿Por qué necesita una pared tan gruesa?', o:['Porque guarda más sangre','Porque impulsa la sangre a todo el cuerpo','Porque está más cerca de las costillas'], k:1,
+   e:'Los dos ventrículos mueven el mismo volumen, pero el izquierdo tiene que empujar con mucha más presión.' },
+ { t:'Arteria aorta', s:'high', room:'ao',
+   x:'Es la arteria más grande del cuerpo. Tres ramas suben hacia la cabeza y los brazos; el resto de la sangre sigue hacia abajo. Detrás de ti queda la válvula aórtica.',
+   q:'Cuando el ventrículo se relaja, ¿qué impide que la sangre vuelva atrás?', o:['La gravedad','La vena cava','La válvula aórtica'], k:2,
+   e:'La válvula aórtica se cierra y obliga a la sangre a avanzar en un solo sentido.' },
+ { t:'Has completado el recorrido', s:'mix', room:'ext', end:true,
+   x:'Aurícula derecha, ventrículo derecho, arteria pulmonar, pulmones, aurícula izquierda, ventrículo izquierdo y aorta. La sangre tarda en torno a un minuto en dar la vuelta completa, en reposo.' }
+];
+const SANGRE = { low:['Sangre pobre en oxígeno','#4b3a8f'], high:['Sangre rica en oxígeno','#c3182f'], mix:['Sangre con y sin oxígeno','#7c2a5c'] };
+
+/* ───────── 2. Escena ───────── */
+const $ = id => document.getElementById(id);
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const canvas = $('c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true }); }
+catch (e) { $('cargando').textContent = 'Este navegador no puede mostrar gráficos 3D. Prueba con Chrome, Edge o Firefox actualizados.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 1, .05, 60);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+const world = new THREE.Group(); scene.add(world);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const hemi = new THREE.HemisphereLight(0xffe3dc, 0x5a1a22, 1.1); scene.add(hemi);
+const L = [0,1,2].map(() => { const l = new THREE.PointLight(0xffffff, 20, 0, 1.6); world.add(l); return l; });
+const uni = { uBeat:{value:0} };
+
+/* ───────── 3. Formas orgánicas: funciones de distancia y mallado ───────── */
+const smin = (a,b,k) => { const h = Math.max(k-Math.abs(a-b),0)/k; return Math.min(a,b)-h*h*k*.25; };
+const smax = (a,b,k) => -smin(-a,-b,k);
+const clamp = (x,a,b) => x<a?a:x>b?b:x;
+const step = (a,b,x) => { x=clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+function seg(x,y,z,a,b,ra,rb){
+  const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2];
+  const h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz),0,1);
+  return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-(ra+(rb-ra)*h);
+}
+const elip = (x,y,z,c,r) => (Math.hypot((x-c[0])/r[0],(y-c[1])/r[1],(z-c[2])/r[2])-1)*Math.min(...r);
+/* f<0 dentro del sólido; la malla mira hacia fuera del sólido */
+function mesh(f, mn, mx, h, col){
+  const nx=Math.ceil((mx[0]-mn[0])/h)+1, ny=Math.ceil((mx[1]-mn[1])/h)+1, nz=Math.ceil((mx[2]-mn[2])/h)+1;
+  const v=new Float32Array(nx*ny*nz), id=new Int32Array(nx*ny*nz).fill(-1), at=(i,j,k)=>i+nx*(j+ny*k);
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++) v[at(i,j,k)]=f(mn[0]+i*h,mn[1]+j*h,mn[2]+k*h);
+  const P=[],N=[],C=[],I=[],e=h*.5;
+  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    let m=0; for(let c=0;c<8;c++) if(v[at(i+(c&1),j+(c>>1&1),k+(c>>2))]<0) m++;
+    if(!m||m===8) continue;
+    let sx=0,sy=0,sz=0,n=0;
+    for(let c=0;c<8;c++) for(let ax=1;ax<8;ax<<=1){ if(c&ax) continue; const d=c|ax;
+      const a=v[at(i+(c&1),j+(c>>1&1),k+(c>>2))], b=v[at(i+(d&1),j+(d>>1&1),k+(d>>2))];
+      if((a<0)===(b<0)) continue; const t=a/(a-b);
+      sx+=(c&1)+(ax===1?t:0); sy+=(c>>1&1)+(ax===2?t:0); sz+=(c>>2)+(ax===4?t:0); n++; }
+    const x=mn[0]+(i+sx/n)*h, y=mn[1]+(j+sy/n)*h, z=mn[2]+(k+sz/n)*h;
+    id[at(i,j,k)]=P.length/3; P.push(x,y,z);
+    const gx=f(x+e,y,z)-f(x-e,y,z), gy=f(x,y+e,z)-f(x,y-e,z), gz=f(x,y,z+e)-f(x,y,z-e), g=Math.hypot(gx,gy,gz)||1;
+    N.push(gx/g,gy/g,gz/g); const c=col(x,y,z); C.push(c.r,c.g,c.b);
+  }
+  const quad=(a,b,c,d,fl)=>{ if(a<0||b<0||c<0||d<0) return; fl?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c); };
+  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
+    const s=v[at(i,j,k)]<0;
+    if(s!==(v[at(i+1,j,k)]<0)) quad(id[at(i,j-1,k-1)],id[at(i,j,k-1)],id[at(i,j,k)],id[at(i,j-1,k)],s);
+    if(s!==(v[at(i,j+1,k)]<0)) quad(id[at(i-1,j,k-1)],id[at(i-1,j,k)],id[at(i,j,k)],id[at(i,j,k-1)],s);
+    if(s!==(v[at(i,j,k+1)]<0)) quad(id[at(i-1,j-1,k)],id[at(i,j-1,k)],id[at(i,j,k)],id[at(i-1,j,k)],s);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  g.setIndex(I); return g;
+}
+/* Tejido húmedo: color irregular, vasos finos y pulso en la pared */
+function tejido(amp, fr, rough=.42){
+  const m=new THREE.MeshStandardMaterial({vertexColors:true, roughness:rough, metalness:0});
+  m.onBeforeCompile=s=>{
+    s.uniforms.uBeat=uni.uBeat; s.uniforms.uAmp={value:amp}; s.uniforms.uFr={value:fr};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uBeat,uAmp; varying vec3 vP;')
+      .replace('#include <begin_vertex>','vec3 transformed=position+normal*uBeat*uAmp; vP=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      uniform float uFr; varying vec3 vP;
+      float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+       return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),
+        mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      .replace('#include <color_fragment>',`#include <color_fragment>
+      float n1=ns(vP*uFr), n2=ns(vP*uFr*3.1+4.);
+      float vena=smoothstep(.93,1.,1.-abs(n1*2.-1.+(n2-.5)*.35));
+      diffuseColor.rgb*=.8+.42*n2; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.03,.07),vena*.2);`);
+  };
+  m.customProgramCacheKey=()=>'tejido'; return m;
+}
+
+/* ───────── 4. Válvulas que se abren y se cierran ───────── */
+const VAL=[];
+class Valvula{
+  constructor(parent,c,flow,r,n,color,roll=0){
+    this.c=c; this.w=flow.clone().normalize(); this.r=r; this.hojas=[]; this.open=0;
+    const up=Math.abs(this.w.y)>.9?V(1,0,0):V(0,1,0);
+    this.a=up.clone().cross(this.w).normalize(); this.b=this.w.clone().cross(this.a);
+    const mat=new THREE.MeshStandardMaterial({color,roughness:.5,side:THREE.DoubleSide,emissive:color,emissiveIntensity:.08});
+    this.U=14; this.W=7;
+    for(let k=0;k<n;k++){
+      const g=new THREE.PlaneGeometry(1,1,this.U,this.W), m=new THREE.Mesh(g,mat); m.frustumCulled=false; parent.add(m);
+      this.hojas.push({g,a0:roll+k*Math.PI*2/n,a1:roll+(k+1)*Math.PI*2/n,edge:[]});
+    }
+    const ro=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,.07,10,48),mat); ro.position.copy(c); ro.quaternion.setFromUnitVectors(V(0,0,1),this.w); parent.add(ro);
+    this.set(0);
+  }
+  pt(ang,rad,h,o){ return o.copy(this.c).addScaledVector(this.a,Math.cos(ang)*rad).addScaledVector(this.b,Math.sin(ang)*rad).addScaledVector(this.w,h); }
+  set(open){
+    this.open=open; const th=open*1.36, R=V(0,0,0),T=V(0,0,0),q=V(0,0,0),c0=V(0,0,0),c1=V(0,0,0);
+    for(const H of this.hojas){
+      const p=H.g.attributes.position; this.pt(H.a0,this.r,0,c0); this.pt(H.a1,this.r,0,c1);
+      for(let j=0,i=0;j<=this.W;j++)for(let u=0;u<=this.U;u++,i++){
+        const s=u/this.U, v=j/this.W, bow=Math.sin(Math.PI*s);
+        this.pt(H.a0+(H.a1-H.a0)*s,this.r,0,R);
+        s<.5?T.lerpVectors(c0,this.c,s*2):T.lerpVectors(this.c,c1,s*2-1);
+        T.sub(R); const len=this.r*Math.pow(bow,.6);
+        q.copy(R).addScaledVector(T,v*Math.cos(th)).addScaledVector(this.w,v*len*Math.sin(th)+Math.sin(v*Math.PI)*bow*.12*this.r*(1-open));
+        p.setXYZ(i,q.x,q.y,q.z);
+        if(j===this.W) (H.edge[u]||(H.edge[u]=V(0,0,0))).copy(q);
+      }
+      p.needsUpdate=true; H.g.computeVertexNormals();
+    }
+  }
+}
+function cuerdas(parent,val,puntas){
+  const m=new THREE.MeshStandardMaterial({color:0xfbe9d8,roughness:.45}), g=new THREE.CylinderGeometry(.013,.019,1,5); const l=[];
+  val.hojas.forEach((H,k)=>[3,5,7,9,11].forEach((u,i)=>{ const s=new THREE.Mesh(g,m); s.frustumCulled=false; parent.add(s); l.push([s,H,u,puntas[(k+(i>2?1:0))%puntas.length]]); }));
+  const d=V(0,0,0),y=V(0,1,0);
+  return ()=>{ for(const [s,H,u,p] of l){ d.subVectors(H.edge[u],p); const n=d.length(); s.position.copy(p).addScaledVector(d,.5); s.scale.set(1,n,1); s.quaternion.setFromUnitVectors(y,d.divideScalar(n)); } };
+}
+
+/* ───────── 5. Rótulos ───────── */
+function rotulo(txt,h=.2){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),F='600 54px "Segoe UI",Roboto,Helvetica,Arial,sans-serif'; x.font=F;
+  c.width=Math.ceil(x.measureText(txt).width)+64; c.height=96; x.font=F;
+  x.fillStyle='#fff'; x.beginPath(); x.roundRect(0,0,c.width,96,22); x.fill(); x.fillStyle='#2b0812'; x.textBaseline='middle'; x.fillText(txt,32,50);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,toneMapped:false,fog:false})); s.scale.set(h*c.width/96,h,1); s.renderOrder=20; return s;
+}
+function pon(parent,txt,p,h){ const s=rotulo(txt,h); s.position.copy(p); parent.add(s); return s; }
+
+/* ───────── 6. Glóbulos rojos ───────── */
+const discoG=new THREE.LatheGeometry([[0,-.018],[.045,-.022],[.085,-.042],[.108,-.03],[.115,0],[.108,.03],[.085,.042],[.045,.022],[0,.018]].map(p=>new THREE.Vector2(...p)),14);
+function sangre(parent,rutas,n,color,{sp=.05,esc=1,ancho=.4,grad,puertas=[]}={}){
+  const m=new THREE.InstancedMesh(discoG,new THREE.MeshStandardMaterial({color:grad?0xffffff:color,roughness:.35}),n); m.frustumCulled=false; parent.add(m);
+  const cur=rutas.map(r=>{ const c=new THREE.CatmullRomCurve3(r.map(p=>V(...p))); c.pu=puertas.map(v=>{ let b=9,t=0; for(let i=0;i<=80;i++){ const q=c.getPoint(i/80).distanceTo(v.c); if(q<b){ b=q; t=i/80; } } return b<1?[t,v]:null; }).filter(Boolean); return c; }), D=[];
+  for(let i=0;i<n;i++) D.push({c:cur[i%cur.length],t:Math.random(),o:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2*ancho),r:V(Math.random(),Math.random(),Math.random()).normalize(),a:Math.random()*6,v:.75+Math.random()*.5});
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=V(esc,esc,esc),p=V(0,0,0),K=new THREE.Color();
+  return (dt,sys)=>{ D.forEach((d,i)=>{ let n=d.t+dt*sp*d.v*(.55+1.3*sys); for(const [g,v] of d.c.pu) if(v.open<.35&&d.t<g-.035&&n>=g-.035-d.v*.05) n=d.t; d.t=n%1; d.a+=dt*.6; d.c.getPoint(d.t,p).add(d.o); Q.setFromAxisAngle(d.r,d.a); M.compose(p,Q,S); m.setMatrixAt(i,M);
+      if(grad){ K.copy(grad[0]).lerp(grad[1],step(.3,.7,d.t)); m.setColorAt(i,K); } }); m.instanceMatrix.needsUpdate=true; if(grad) m.instanceColor.needsUpdate=true; };
+}
+
+/* ───────── 7. Salas ───────── */
+const BAJA=0x6d1238, ALTA=0xe0202c;
+const col=(a,b)=>{ const A=new THREE.Color(a),B=new THREE.Color(b),C=new THREE.Color(); return (x,y,z)=>C.copy(A).lerp(B,.5+.5*Math.sin(1.7*x+1.1*Math.sin(2.1*y)+1.3*z)); };
+function camara({r,holes,c,tr=0,pap=[],amp=.07,rough}){
+  const g=new THREE.Group();
+  for(const h of holes){ h.d=V(...h.dir).normalize(); h.c=h.d.clone().multiplyScalar(1/Math.hypot(h.d.x/r[0],h.d.y/r[1],h.d.z/r[2])); h.a=h.d.clone().multiplyScalar(1.6).toArray(); h.b=(h.fin?V(...h.fin):h.d.clone().multiplyScalar(9)).toArray(); }
+  const f=(x,y,z)=>{
+    let d=elip(x,y,z,[0,0,0],r);
+    d+=.09*Math.sin(2.1*x+1)*Math.sin(1.9*y)*Math.sin(2.3*z+2)+.03*Math.sin(5.1*x)*Math.sin(4.7*y+1)*Math.sin(5.3*z);
+    if(tr&&d>-1.3){ const an=Math.atan2(x,z), q=1-Math.abs(Math.sin(an*5+1.3*Math.sin(y*1.9)+.6*Math.sin(an*3))), q2=1-Math.abs(Math.sin(y*2.6+2*Math.sin(an*4)));
+      let w=1; for(const h of holes){ const a=x*h.d.x+y*h.d.y+z*h.d.z; if(a>0) w*=step(h.r*1.05,h.r+.9,Math.hypot(x-a*h.d.x,y-a*h.d.y,z-a*h.d.z)); }
+      d+=tr*w*(q*q*q+.7*q2*q2*q2*q2); }
+    for(const p of pap) d=smax(d,-seg(x,y,z,p[0],p[1],.62,.2),.35);
+    for(const h of holes) d=smin(d,seg(x,y,z,h.a,h.b,h.r,h.r),.3);
+    return -d; };
+  const lim=5.3; const m=new THREE.Mesh(mesh(f,[-lim,-lim,-lim],[lim,lim,lim],.145,c),tejido(amp,1.5,rough)); m.frustumCulled=false; g.add(m);
+  return g;
+}
+const luz=(...l)=>l.map(([c,i,p])=>({c,i,p}));
+const SALA={
+  ext(){
+    const g=new THREE.Group(), H=new THREE.Group(); g.add(H); H.position.set(-.34,-.12,-2.45); H.scale.setScalar(.98);
+    const R=0xb8323a,A=0xd8413c,B=0x5b4a9c,P=0xc25a58,F=0xe2b06a, K={}; const kc=h=>K[h]||(K[h]=new THREE.Color(h));
+    const T=(pts,ra,rb,c)=>(x,y,z)=>{ let d=9; for(let i=0;i<pts.length-1;i++) d=smin(d,seg(x,y,z,pts[i],pts[i+1],ra+(rb-ra)*i/(pts.length-1),ra+(rb-ra)*(i+1)/(pts.length-1)),.06); return [d,c]; };
+    const corta=(fn,n,k)=>(x,y,z)=>{ const o=fn(x,y,z); o[0]=Math.max(o[0],n[0]*x+n[1]*y+n[2]*z-k); return o; };
+    const prim=[
+      (x,y,z)=>[seg(x,y,z,[.1,.1,-.08],[.5,-.86,.12],.54,.17),R],
+      (x,y,z)=>[seg(x,y,z,[-.24,.06,.2],[.3,-.66,.27],.44,.17),R],
+      (x,y,z)=>[elip(x,y,z,[-.62,.2,.02],[.33,.46,.37]),P],
+      (x,y,z)=>[elip(x,y,z,[-.36,.42,.34],[.24,.17,.16]),P],
+      (x,y,z)=>[elip(x,y,z,[.25,.45,-.34],[.52,.33,.32]),P],
+      (x,y,z)=>[elip(x,y,z,[.58,.42,.1],[.2,.15,.2]),P],
+      T([[-.02,.4,.02],[-.12,.85,.04],[-.04,1.16,-.06],[.17,1.27,-.2],[.36,1.12,-.36],[.4,.7,-.5],[.38,-.1,-.62]],.19,.14,A),
+      corta(T([[-.08,1.15,-.08],[-.2,1.62,-.06]],.08,.075,A),[0,1,0],1.55),
+      corta(T([[.12,1.25,-.18],[.12,1.65,-.18]],.06,.055,A),[0,1,0],1.55),
+      corta(T([[.27,1.2,-.28],[.36,1.62,-.28]],.065,.06,A),[0,1,0],1.55),
+      T([[.0,.35,.36],[.12,.7,.3],[.2,.93,.1]],.2,.17,B),
+      corta(T([[.2,.93,.1],[.5,.98,-.1],[.95,.96,-.22]],.15,.11,B),[1,0,0],.88),
+      corta(T([[.2,.93,.08],[-.2,.9,-.24],[-.95,.86,-.28]],.14,.1,B),[-1,0,0],.86),
+      corta(T([[-.58,.45,-.06],[-.52,.9,-.08],[-.5,1.5,-.08]],.15,.14,B),[0,1,0],1.38),
+      corta(T([[-.52,0,-.14],[-.46,-.95,-.2]],.15,.14,B),[0,-1,0],.84),
+      corta(T([[.6,.5,-.42],[1.0,.6,-.42]],.085,.08,A),[1,0,0],.95),
+      corta(T([[.6,.36,-.42],[1.0,.28,-.42]],.085,.08,A),[1,0,0],.95),
+      corta(T([[-.3,.5,-.42],[-1.0,.58,-.36]],.08,.075,A),[-1,0,0],.95),
+      corta(T([[-.3,.34,-.42],[-1.0,.26,-.36]],.08,.075,A),[-1,0,0],.95)];
+    const hueco=[[[-.505,1.22,-.08],[-.5,1.6,-.08],.09],[[-.475,-.7,-.19],[-.45,-1,-.2],.085],[[.8,.97,-.18],[1.1,.95,-.25],.06],[[-.76,.87,-.27],[-1.1,.85,-.29],.05]];
+    const f=(x,y,z)=>{ let d=9; for(const p of prim){ d=smin(d,p(x,y,z)[0],.07); } 
+      const s=Math.abs((x-.12)*.8+(y+.1)*.5-(z-.2)*.2-.02); if(z>0&&y<.25) d+=.03*Math.exp(-s*s*160)*step(.25,0,y);
+      for(const h of hueco) d=Math.max(d,-seg(x,y,z,h[0],h[1],h[2],h[2]));
+      return d; };
+    const C=new THREE.Color(), c=(x,y,z)=>{ let w=0; C.setRGB(0,0,0); for(const p of prim){ const [d,h]=p(x,y,z), e=Math.exp(-Math.max(d,0)*42), k=kc(h); w+=e; C.r+=k.r*e; C.g+=k.g*e; C.b+=k.b*e; } C.multiplyScalar(1/w);
+      const gr=Math.exp(-Math.pow((y-.2+x*.28+.05*Math.sin(9*x))*8,2))*step(1.0,.7,Math.abs(x))*step(-.2,.2,z); return C.lerp(kc(F),gr*.42); };
+    const m=new THREE.Mesh(mesh(f,[-1.15,-1.2,-1],[1.15,1.68,.9],.034,c),tejido(-.03,7,.34)); H.add(m);
+    /* arterias coronarias apoyadas en la superficie */
+    const apoya=(x,y,o=.012)=>{ let z=1; for(let i=0;i<70;i++){ const d=f(x,y,z)-o; if(d<.002) break; z-=Math.max(d*.6,.003); if(z<-.4) break; } return V(x,y,z); };
+    const cor=(pts,r,cl)=>H.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>apoya(...p))),50,r,7),new THREE.MeshStandardMaterial({color:cl,roughness:.35})));
+    cor([[.27,.3],[.27,.12],[.31,-.08],[.36,-.3],[.42,-.52],[.47,-.72],[.52,-.9]],.021,0xe8463a);
+    cor([[.31,-.08],[.45,-.2],[.58,-.38],[.63,-.55]],.014,0xe8463a); cor([[.36,-.3],[.5,-.48],[.57,-.68]],.012,0xe8463a);
+    cor([[.33,.2],[.35,0],[.41,-.22],[.47,-.45],[.53,-.68]],.013,0x6c5bb0);
+    cor([[-.18,.3],[-.28,.2],[-.38,.02],[-.42,-.18],[-.36,-.36]],.02,0xe8463a); cor([[-.38,.02],[-.22,-.18],[-.1,-.36],[.02,-.52]],.012,0xe8463a);
+    const li=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthTest:false});
+    const lab=(t,p,a)=>{ pon(H,t,V(...p),.112); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(...p),V(...a)]),li); l.renderOrder=19; H.add(l); };
+    lab('Vena cava superior',[-1.12,1.2,.1],[-.6,1.15,.02]); lab('Aurícula derecha',[-1.3,.3,.35],[-.82,.25,.25]); lab('Ventrículo derecho',[-1.02,-.5,.6],[-.2,-.3,.62]); lab('Vena cava inferior',[-1.08,-.86,.1],[-.55,-.72,-.1]);
+    lab('Aorta',[.62,1.42,.1],[.2,1.34,-.05]); lab('Arteria pulmonar',[1.06,1.14,.3],[.45,.98,.08]); lab('Aurícula izquierda',[1.26,.42,.3],[.74,.42,.16]); lab('Ventrículo izquierdo',[1.2,-.35,.4],[.7,-.35,.25]);
+    return {g,giro:H,bg:0x1c0610,fog:0,luces:luz([0xfff0e6,16,[-1.6,1.7,.4]],[0xff9d8a,8,[2,.4,-.6]],[0x8d7bff,9,[-1.4,-.8,-4]]),cam:[0,0,2.0],up(){} };
+  },
+  ra(){
+    const holes=[{dir:[-.15,-.12,-1],r:1.08},{dir:[-1,1.05,-.85],r:.78},{dir:[-1,-1.05,-.6],r:.82}];
+    const g=camara({r:[3.1,3,3],holes,c:col(0xc9686a,0xa94a58),amp:.06});
+    const v=new Valvula(g,holes[0].c,holes[0].d,1.08,3,0xf3cbb9,.5);
+    pon(g,'Válvula tricúspide',holes[0].c.clone().add(V(0,1.42,.3)),.17); pon(g,'Vena cava superior',V(-1.6,.95,-2.0),.15); pon(g,'Vena cava inferior',V(-1.5,-1.0,-1.9),.15);
+    const b=sangre(g,[[[-4,4.2,-3.4],[-1.9,1.9,-1.7],[-.9,.3,-1.9],[-.42,-.33,-2.8],[-.75,-.6,-5]],[[-4,-4.2,-2.4],[-2,-2,-1.3],[-1,-.8,-1.9],[-.42,-.33,-2.8],[-.75,-.6,-5]]],80,BAJA,{puertas:[v]});
+    return {g,bg:0x22081a,fog:.075,av:[v],luces:luz([0xffdcd6,17,[.7,1.2,.6]],[0xb49cff,15,[-3.1,3.1,-2.7]],[0xff8d86,12,[-.6,-.5,-4.6]]),up:b};
+  },
+  rv(){
+    const holes=[{dir:[-.72,.3,-1],r:1.08},{dir:[.12,1.12,-1],r:.82}];
+    const tips=[V(-1.75,-1.15,-1.35),V(-.55,-1.35,-2.05),V(-2.15,-.75,-.5)];
+    const g=camara({r:[3,3.1,3],holes,c:col(0xb2434a,0x8c2c3c),tr:.42,amp:.13,pap:[[[-2.2,-3.2,-1.7],tips[0].toArray()],[[-.6,-3.3,-2.6],tips[1].toArray()],[[-3.2,-2,-.6],tips[2].toArray()]]});
+    const v=new Valvula(g,holes[0].c,holes[0].d.clone().negate(),1.08,3,0xf3cbb9,.5), w=new Valvula(g,holes[1].c,holes[1].d,.82,3,0xf0d8c4);
+    const cu=cuerdas(g,v,tips), b=sangre(g,[[[-4.2,1.7,-5.6],[-1.7,.7,-2.4],[-1,-.6,-1.6],[.4,-.7,-1.8],[.5,.8,-1.7],[.24,2.2,-2],[.4,4.4,-3.9]]],75,BAJA,{puertas:[v,w]});
+    pon(g,'Válvula tricúspide',holes[0].c.clone().add(V(-.1,1.35,.35)),.17); pon(g,'Válvula pulmonar',holes[1].c.clone().add(V(.15,-1.05,.3)),.17); pon(g,'Cuerdas tendinosas',V(-1.15,-.5,-1.5),.13); pon(g,'Músculo papilar',V(-.62,-1.72,-1.85),.15);
+    return {g,yaw:.22,pit:.12,bg:0x1d0612,fog:.075,av:[v],sl:[w],luces:luz([0xffd9d0,19,[.8,.9,.7]],[0xff9d94,14,[-2.6,1.1,-3.9]],[0xb49cff,16,[.4,3.5,-3.1]]),up(dt,s){cu();b(dt,s);} };
+  },
+  pa(){
+    const holes=[{dir:[-.8,.1,-1],r:1.2},{dir:[.75,.2,-1],r:1.15},{dir:[0,-.45,1],r:1.25}];
+    const g=camara({r:[2.7,2.3,2.7],holes,c:col(0xc48a9a,0x9d6a8c),amp:-.09,rough:.3});
+    const w=new Valvula(g,holes[2].c,holes[2].d.clone().negate(),1.25,3,0xf0d8c4);
+    pon(g,'Hacia un pulmón',holes[0].c.clone().add(V(.35,-1.35,.3)),.15); pon(g,'Hacia el otro pulmón',holes[1].c.clone().add(V(-.35,-1.4,.3)),.17); pon(g,'Válvula pulmonar',holes[2].c.clone().add(V(0,1.5,-.4)),.17);
+    const b=sangre(g,[[[-.3,-2.4,5.2],[-1.35,-1.1,1.7],[-1.4,-.5,-.6],[-1.7,.1,-2.2],[-4,.5,-5]],[[.3,-2.4,5.2],[1.35,-1.1,1.7],[1.3,-.6,-.6],[1.5,.2,-2.2],[3.8,1,-5]]],90,BAJA,{sp:.07,puertas:[w]});
+    return {g,bg:0x1a0a22,fog:.08,sl:[w],luces:luz([0xffe2e6,15,[0,1.4,.2]],[0xa996ff,18,[-2.9,.6,-3.6]],[0xa996ff,18,[2.8,.9,-3.6]]),up:b};
+  },
+  alv(){
+    const g=new THREE.Group(), C=V(-.1,.05,-3.3), R=1.35;
+    const piel=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.25,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false});
+    const a=new THREE.Mesh(new THREE.SphereGeometry(R,40,28),piel(0xffc6cf,.3)); a.position.copy(C); g.add(a);
+    const lej=new THREE.InstancedMesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshStandardMaterial({color:0xd98592,roughness:.5}),46), M=new THREE.Matrix4(); let k=0;
+    for(let i=0;i<46;i++){ const y=1-2*(i+.5)/46, an=i*2.39996, q=Math.sqrt(1-y*y), d=6.6+(i%3)*.5, s=1.25+(i%4)*.16; M.makeScale(s,s,s).setPosition(Math.cos(an)*q*d,y*d,Math.sin(an)*q*d); lej.setMatrixAt(k++,M); } g.add(lej);
+    const pts=[]; for(let i=0;i<=90;i++){ const t=i/90, la=(t-.5)*2.1, lo=t*Math.PI*2*3.0+.4, q=R+.17; pts.push([C.x+Math.cos(la)*Math.cos(lo)*q,C.y+Math.sin(la)*q,C.z+Math.cos(la)*Math.sin(lo)*q]); }
+    const full=[[-4.5,-3.2,-3.6],[-2.4,-2.1,-3.2],...pts,[-1.5,2.2,-3.3],[-4,3.6,-3.8]];
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(full.map(p=>V(...p))),420,.16,10),piel(0xff8f8f,.28)));
+    const b=sangre(g,[full],95,0,{sp:.022,ancho:.02,esc:1.05,grad:[new THREE.Color(0x4a1a6b),new THREE.Color(0xff1f22)]});
+    const gas=(n,c,r,out)=>{ const m=new THREE.InstancedMesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.35}),n); m.frustumCulled=false; g.add(m); const D=[]; for(let i=0;i<n;i++) D.push([Math.random(),V(Math.random()-.5,(Math.random()-.5)*1.4,Math.random()-.5).normalize()]); const p=V(0,0,0);
+      return dt=>{ D.forEach((d,i)=>{ d[0]=(d[0]+dt*.12)%1; const t=out?d[0]:1-d[0]; p.copy(C).addScaledVector(d[1],.25+t*(R-.1)); M.makeTranslation(p); m.setMatrixAt(i,M); }); m.instanceMatrix.needsUpdate=true; }; };
+    const o=gas(34,0x8fe3ff,.045,true), c=gas(26,0xd9c27a,.062,false);
+    pon(g,'Oxígeno (azul claro): pasa a la sangre',V(-.1,2.15,-2.6),.15); pon(g,'CO₂ (ocre): pasa al aire',V(-.1,-1.95,-2.6),.15); pon(g,'Capilar',V(-2.1,-1.55,-2.9),.15);
+    return {g,bg:0x2a0d18,fog:.05,luces:luz([0xffffff,26,[1,2.2,-.6]],[0xffb3a8,22,[-3,-1.5,-1.5]],[0xffd6d6,18,[-.1,.05,-3.3]]),up(dt,s){b(dt,s);o(dt);c(dt);} };
+  },
+  la(){
+    const holes=[{dir:[-.12,-.3,-1],r:1.12},{dir:[-1,.72,-.62],r:.6},{dir:[-1,-.42,-.42],r:.6},{dir:[1,.95,-.5],r:.6},{dir:[1,-.05,.45],r:.6}];
+    const g=camara({r:[3.2,2.8,3],holes,c:col(0xdb8378,0xc56a66),amp:.05,rough:.36});
+    const v=new Valvula(g,holes[0].c,holes[0].d,1.12,2,0xf6d3c0,.1);
+    pon(g,'Válvula mitral',holes[0].c.clone().add(V(0,1.42,.3)),.17);
+    const fin=[[-.33,-.82,-2.7],[-.6,-1.5,-5]], b=sangre(g,holes.slice(1).map(h=>[h.d.clone().multiplyScalar(5.4).toArray(),h.d.clone().multiplyScalar(2.5).toArray(),[h.d.x*1.1,h.d.y*1.2,-1.9],...fin]),85,ALTA,{ancho:.28,puertas:[v]});
+    return {g,bg:0x2c0a0c,fog:.07,av:[v],luces:luz([0xfff0e2,18,[.4,1.2,.5]],[0xffb090,13,[-3.2,1.2,-1.8]],[0xff8a70,12,[-.6,-1.3,-4.4]]),up:b};
+  },
+  lv(){
+    const holes=[{dir:[-.78,.42,-1],r:1.1},{dir:[.1,1.02,-1],r:.86}];
+    const tips=[V(-1.9,-1.0,-1.0),V(-.45,-1.25,-2.05)];
+    const g=camara({r:[2.9,3.4,2.9],holes,c:col(0xc23a38,0x97252c),tr:.36,amp:.17,pap:[[[-2.5,-3.4,-1.1],tips[0].toArray()],[[-.5,-3.5,-2.6],tips[1].toArray()]]});
+    const v=new Valvula(g,holes[0].c,holes[0].d.clone().negate(),1.1,2,0xf6d3c0,.35), w=new Valvula(g,holes[1].c,holes[1].d,.86,3,0xf5dfc8);
+    const cu=cuerdas(g,v,tips), b=sangre(g,[[[-4.2,2.2,-5.4],[-1.7,.9,-2.2],[-1.1,-.6,-1.5],[.3,-.8,-1.7],[.5,.7,-1.7],[.2,2.1,-2],[.4,4.4,-4.2]]],75,ALTA,{puertas:[v,w]});
+    pon(g,'Válvula mitral',holes[0].c.clone().add(V(-.15,1.35,.35)),.17); pon(g,'Válvula aórtica',holes[1].c.clone().add(V(.2,-1.08,.3)),.17); pon(g,'Músculo papilar',V(-.55,-1.62,-1.8),.15);
+    return {g,yaw:.22,pit:.14,bg:0x240608,fog:.075,av:[v],sl:[w],luces:luz([0xffe2d2,20,[.8,.9,.7]],[0xffa184,15,[-2.7,1.5,-3.6]],[0xffc49a,18,[.3,3.4,-3.3]]),up(dt,s){cu();b(dt,s);} };
+  },
+  ao(){
+    const holes=[{dir:[-.1,-.25,-1],r:1.3,fin:[-.6,-4.5,-7]},{dir:[-.72,1,-.75],r:.55},{dir:[-.05,1,-.95],r:.44},{dir:[.62,1,-1],r:.5},{dir:[0,-.6,1],r:1.3}];
+    const g=camara({r:[2.3,2.2,2.9],holes,c:col(0xe39a83,0xcf7a6c),amp:-.11,rough:.3});
+    const w=new Valvula(g,holes[4].c,holes[4].d.clone().negate(),1.3,3,0xf5dfc8);
+    pon(g,'Hacia la cabeza y los brazos',V(-.1,.98,-2.1),.17); pon(g,'Hacia el resto del cuerpo',V(-.25,-1.42,-2.3),.17); pon(g,'Válvula aórtica',holes[4].c.clone().add(V(0,1.55,-.4)),.17);
+    const ini=[[.2,-3.2,5],[1.2,-1.3,1.6],[.95,-.7,-1]], ini2=[[-.2,-3.2,5],[-1.2,-1.3,1.6],[-1,-.7,-1]], sube=h=>[h.d.clone().multiplyScalar(2.1).toArray(),h.d.clone().multiplyScalar(5.6).toArray()];
+    const baja=[[-.2,-.8,-2.7],[-.5,-3,-5.2]], b=sangre(g,[[...ini,...baja],[...ini2,...baja],[...ini2,...sube(holes[1])],[...ini,...sube(holes[3])],[...ini,...baja],[...ini2,...baja]],95,ALTA,{sp:.075,ancho:.28,puertas:[w]});
+    return {g,pit:.16,bg:0x2e0c08,fog:.07,sl:[w],luces:luz([0xfff2e4,15,[0,.9,.3]],[0xffc79c,16,[-.3,3.3,-2.8]],[0xff9a78,15,[-.3,-1.6,-4]]),up:b};
+  }
+};
+const hechas={}; const sala=n=>{ if(!hechas[n]){ const s=hechas[n]=SALA[n](); s.g.visible=false; world.add(s.g); } return hechas[n]; };
+
+/* ───────── 8. Estado ───────── */
+const st={i:0,r:STOPS.map(()=>[]),son:false}; let act=null, yaw=0, pit=0, giro=0;
+const resuelta=i=>!STOPS[i].q||st.r[i].includes(STOPS[i].k);
+const puntos=()=>st.r.filter((r,i)=>STOPS[i].q&&r[0]===STOPS[i].k).length, total=STOPS.filter(s=>s.q).length;
+function muestra(i){
+  if(act) act.g.visible=false;
+  st.i=i; act=sala(STOPS[i].room); act.g.visible=true; yaw=act.yaw||0; pit=act.pit||0; giro=0; if(act.giro) act.giro.rotation.y=0;
+  scene.background=new THREE.Color(act.bg); scene.fog=new THREE.FogExp2(act.bg,act.fog);
+  act.luces.forEach((l,k)=>{ L[k].color.set(l.c); L[k].intensity=l.i; L[k].position.set(...l.p); });
+  hemi.intensity=act.giro?.8:1.0; pinta(); medida(); $('panel').scrollTop=0;
+}
+let fun=0, dest=null; /* fundido: viaje sin movimiento para evitar mareos */
+function ir(i){ if(i<0||i>=STOPS.length||dest!==null||i===st.i) return; dest=i; }
+function responde(k){ const r=st.r[st.i]; if(resuelta(st.i)||r.includes(k)) return; r.push(k); tono(k===STOPS[st.i].k); pinta(); }
+function reinicia(){ st.r=STOPS.map(()=>[]); st.i===0?muestra(0):ir(0); }
+
+/* ───────── 9. Panel en pantalla ───────── */
+function pinta(){
+  const s=STOPS[st.i], r=st.r[st.i], ok=resuelta(st.i);
+  $('paso').textContent=`Parada ${st.i+1} de ${STOPS.length}`; $('tit').textContent=s.t; $('txt').textContent=s.x;
+  $('chip').textContent=SANGRE[s.s][0]; $('chip').style.background=SANGRE[s.s][1];
+  $('preg').textContent=s.q||`Respuestas correctas al primer intento: ${puntos()} de ${total}. Anótalo en tu ficha.`;
+  $('ops').replaceChildren(...(s.o||[]).map((o,k)=>{ const b=document.createElement('button'); b.textContent=o+(r.includes(k)?(k===s.k?' · Correcto':' · No es esta'):''); b.className=r.includes(k)?(k===s.k?'si':'no'):''; b.disabled=ok||r.includes(k); b.onclick=()=>responde(k); return b; }));
+  $('exp').textContent=s.q?(ok?s.e:r.length?'Mira otra vez la escena y prueba con otra respuesta.':''):'';
+  $('aviso').hidden=st.i>0; $('ant').disabled=st.i===0; $('sig').textContent=s.end?'Empezar de nuevo':'Siguiente parada';
+  $('mapa').replaceChildren(...STOPS.map((p,k)=>{ const b=document.createElement('button'); b.textContent=k+1; b.title=p.t; b.ariaLabel=`Parada ${k+1}: ${p.t}`; if(k===st.i) b.ariaCurrent='step'; else if(p.q&&resuelta(k)) b.className='h'; b.onclick=()=>ir(k); return b; }));
+  dibuja(); window.claude?.hot?.snapshot?.(()=>({i:st.i,r:st.r}));
+}
+const sigue=()=>STOPS[st.i].end?reinicia():ir(st.i+1);
+$('ant').onclick=()=>ir(st.i-1); $('sig').onclick=sigue;
+
+/* ───────── 10. Panel dentro de las gafas ───────── */
+const PW=1024,PH=1330,pc=document.createElement('canvas'); pc.width=PW; pc.height=PH; const px=pc.getContext('2d');
+const pt=new THREE.CanvasTexture(pc); pt.colorSpace=THREE.SRGBColorSpace; pt.anisotropy=8;
+const panel=new THREE.Mesh(new THREE.PlaneGeometry(1.28,1.28*PH/PW),new THREE.MeshBasicMaterial({map:pt,toneMapped:false,fog:false,transparent:true,depthTest:false}));
+panel.renderOrder=30; panel.position.set(1.62,-.08,-1.27); panel.rotation.y=-.905; panel.visible=false; world.add(panel);
+let zonas=[], sobre=-1;
+function parrafo(t,x,y,w,lh){ let l=''; for(const p of t.split(' ')){ if(px.measureText(l+p).width>w&&l){ px.fillText(l.trim(),x,y); y+=lh; l=''; } l+=p+' '; } px.fillText(l.trim(),x,y); return y+lh; }
+function dibuja(){
+  const F='"Segoe UI",Roboto,Helvetica,Arial,sans-serif', s=STOPS[st.i], r=st.r[st.i], ok=resuelta(st.i); zonas=[];
+  px.clearRect(0,0,PW,PH); px.fillStyle='#fff'; px.beginPath(); px.roundRect(0,0,PW,PH,44); px.fill(); px.textBaseline='alphabetic';
+  px.fillStyle='#6d4450'; px.font=`500 32px ${F}`; px.fillText(`Parada ${st.i+1} de ${STOPS.length}`,60,78);
+  px.fillStyle='#2b0812'; px.font=`700 60px ${F}`; let y=parrafo(s.t,60,152,900,66);
+  px.font=`600 32px ${F}`; const w=px.measureText(SANGRE[s.s][0]).width; px.fillStyle=SANGRE[s.s][1]; px.beginPath(); px.roundRect(60,y-52,w+48,54,27); px.fill(); px.fillStyle='#fff'; px.fillText(SANGRE[s.s][0],84,y-14);
+  px.fillStyle='#2b0812'; px.font=`400 38px ${F}`; y=parrafo(s.x,60,y+60,904,52)+22;
+  px.font=`700 40px ${F}`; y=parrafo(s.q||`Aciertos al primer intento: ${puntos()} de ${total}. Anótalo en tu ficha.`,60,y+10,904,50);
+  const bot=(t,x,y,w,h,fn,bg,fg,on=true)=>{ const n=zonas.length; zonas.push({x,y,w,h,fn,on}); px.fillStyle=bg; px.beginPath(); px.roundRect(x,y,w,h,20); px.fill(); if(on&&sobre===n){ px.lineWidth=7; px.strokeStyle='#2b0812'; px.stroke(); } px.fillStyle=fg; px.font=`600 36px ${F}`; let sz=36; while(px.measureText(t).width>w-48&&sz>26) px.font=`600 ${--sz}px ${F}`; px.fillText(t,x+26,y+h/2+12); };
+  (s.o||[]).forEach((o,k)=>{ const v=r.includes(k), b=v&&k===s.k; bot((b?'Correcto: ':v?'No es esta: ':'')+o,60,y-18,904,80,()=>responde(k),b?'#0d6b4a':v?'#ead9dc':'#f8dfe1',b?'#fff':v?'#6d4450':'#2b0812',!ok&&!v); y+=94; });
+  px.fillStyle='#2b0812'; px.font=`400 34px ${F}`; if(s.q&&(ok||r.length)) parrafo(ok?s.e:'Mira otra vez la escena y prueba con otra respuesta.',60,y+24,904,44);
+  bot('Anterior',60,PH-124,230,84,()=>ir(st.i-1),st.i?'#ead9dc':'#f6eff0',st.i?'#2b0812':'#b79fa5',st.i>0);
+  bot(st.son?'Sonido: sí':'Sonido: no',310,PH-124,250,84,sonido,'#ead9dc','#2b0812');
+  bot(s.end?'Empezar de nuevo':'Siguiente',580,PH-124,384,84,sigue,'#b3152b','#fff');
+  pt.needsUpdate=true;
+}
+
+/* ───────── 11. Mandos y manos ───────── */
+const ray=new THREE.Raycaster(), cur=new THREE.Mesh(new THREE.CircleGeometry(.014,20),new THREE.MeshBasicMaterial({color:0x2b0812,depthTest:false,toneMapped:false,fog:false})); cur.renderOrder=40; cur.visible=false; world.add(cur);
+const mandos=[0,1].map(i=>{ const c=renderer.xr.getController(i); const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,-1)]),new THREE.LineBasicMaterial({color:0xffffff,fog:false})); l.scale.z=2; c.add(l); c.visible=false;
+  const b=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.07,4,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.5})); c.add(b);
+  c.addEventListener('connected',e=>{ c.userData.src=e.data; }); c.addEventListener('disconnected',()=>{ c.userData.src=null; });
+  c.addEventListener('selectstart',()=>{ const z=apunta(c); if(z>=0&&zonas[z].on) zonas[z].fn(); }); c.userData.l=l; c.userData.g=true; scene.add(c); return c; });
+const o=V(0,0,0), d=V(0,0,0);
+function apunta(c){
+  o.setFromMatrixPosition(c.matrixWorld); d.set(0,0,-1).transformDirection(c.matrixWorld); ray.set(o,d);
+  const h=ray.intersectObject(panel)[0]; c.userData.l.scale.z=h?h.distance:2; if(!h) return -1;
+  cur.position.copy(world.worldToLocal(h.point.clone())); cur.quaternion.copy(panel.quaternion); cur.visible=true;
+  const x=h.uv.x*PW, y=(1-h.uv.y)*PH; return zonas.findIndex(z=>x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h);
+}
+function mandosUp(dt){
+  let n=-1; cur.visible=false;
+  for(const c of mandos){ if(!c.userData.src) continue; const z=apunta(c); if(z>=0) n=z;
+    const ax=c.userData.src.gamepad?.axes, x=ax?(ax[2]||0):0;
+    if(act?.giro){ if(Math.abs(x)>.25) giro+=x*dt*1.3; }
+    else if(Math.abs(x)>.7){ if(c.userData.g){ world.rotation.y+=Math.sign(x)*Math.PI/6; c.userData.g=false; } } else if(Math.abs(x)<.3) c.userData.g=true; }
+  if(n!==sobre){ sobre=n; dibuja(); }
+}
+let centrar=0;
+renderer.xr.addEventListener('sessionstart',()=>{ panel.visible=true; camera.clearViewOffset(); centrar=6; document.body.classList.add('vr'); renderer.xr.getReferenceSpace()?.addEventListener('reset',()=>centrar=3); });
+renderer.xr.addEventListener('sessionend',()=>{ panel.visible=false; cur.visible=false; world.position.set(0,0,0); world.rotation.y=0; camera.position.set(0,0,0); document.body.classList.remove('vr'); medida(); });
+(async()=>{
+  const b=$('vr'), a=$('aviso'); let ok=false; try{ ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'); }catch(e){}
+  if(!ok){ b.hidden=true; a.textContent='Modo pantalla: arrastra para mirar alrededor. Para entrar con las gafas, abre esta visita en su navegador.'; return; }
+  b.hidden=false; a.textContent='Siéntate antes de entrar. Si te mareas, quítate las gafas.';
+  b.onclick=async()=>{ try{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['hand-tracking']}); await renderer.xr.setSession(s); }catch(e){ a.textContent='No se ha podido entrar en modo inmersivo. Abre la página en el navegador de las gafas y acepta el permiso.'; } };
+})();
+
+/* ───────── 12. Sonido (sintetizado) y lectura en voz alta ───────── */
+let ac; const golpe=(f,t,g,du=.16)=>{ if(!ac||!st.son) return; const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime+t; o.frequency.setValueAtTime(f*1.6,n); o.frequency.exponentialRampToValueAtTime(f,n+du*.5); v.gain.setValueAtTime(0,n); v.gain.linearRampToValueAtTime(g,n+.015); v.gain.exponentialRampToValueAtTime(.001,n+du); o.connect(v).connect(ac.destination); o.start(n); o.stop(n+du+.05); };
+function sonido(){ ac??=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); st.son=!st.son; $('son').textContent=st.son?'Silenciar':'Oír el latido'; dibuja(); }
+function tono(b){ golpe(b?520:200,0,.15,.2); if(b) golpe(780,.12,.12,.25); }
+$('son').onclick=sonido;
+if('speechSynthesis' in window){ const b=$('voz'); b.hidden=false; b.onclick=()=>{ const s=STOPS[st.i]; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance([s.t,s.x,s.q||'',...(s.o||[])].join('. ')); u.lang='es-ES'; speechSynthesis.speak(u); }; }
+
+/* ───────── 13. Ratón, dedo y teclado ───────── */
+let arr=null; canvas.addEventListener('pointerdown',e=>{ arr=[e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove',e=>{ if(!arr) return; const dx=e.clientX-arr[0],dy=e.clientY-arr[1]; arr=[e.clientX,e.clientY]; if(act.giro) giro+=dx*.008; else { yaw+=dx*.004; pit=clamp(pit+dy*.004,-1.3,1.3); } });
+canvas.addEventListener('pointerup',()=>arr=null); canvas.addEventListener('pointercancel',()=>arr=null);
+addEventListener('keydown',e=>{ if(e.target.tagName==='BUTTON'&&/Enter| /.test(e.key)) return; const k=e.key; if(k==='ArrowRight') act.giro?giro+=.2:yaw-=.15; else if(k==='ArrowLeft') act.giro?giro-=.2:yaw+=.15; else if(k==='ArrowUp') pit=clamp(pit+.1,-1.3,1.3); else if(k==='ArrowDown') pit=clamp(pit-.1,-1.3,1.3); else if(k==='PageDown') sigue(); else if(k==='PageUp') ir(st.i-1); else return; e.preventDefault(); });
+function medida(){
+  if(renderer.xr.isPresenting) return; const w=innerWidth,h=innerHeight,p=$('panel').getBoundingClientRect(), mov=w<760; renderer.setSize(w,h,false); camera.aspect=w/h;
+  const vw=mov?w:p.left, vh=mov?p.top:h; camera.fov=clamp((act&&!act.giro?88:62)*Math.max(1,.95/(vw/vh))*(h/vh)**.55,50,112);
+  camera.setViewOffset(w,h,(w-vw)/2,(h-vh)/2,w,h); camera.updateProjectionMatrix();
+}
+addEventListener('resize',medida); new ResizeObserver(medida).observe($('panel'));
+
+/* ───────── 14. Bucle ───────── */
+const velo=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshBasicMaterial({color:0x12030a,side:THREE.BackSide,transparent:true,opacity:1,depthTest:false,fog:false,toneMapped:false})); velo.renderOrder=99; camera.add(velo);
+const PER=quieto?3:1.6; let prev=0, fase=0, ab=1, ar=0; fun=1;
+function marco(t){
+  const dt=Math.min((t-prev)/1000||0,.05); prev=t;
+  if(centrar&&--centrar===0){ const e=new THREE.Euler().setFromQuaternion(camera.quaternion,'YXZ'); world.position.copy(camera.position); world.rotation.y=e.y; }
+  if(dest!==null){ fun=Math.min(1,fun+dt*3.2); if(fun===1){ const n=dest; dest=null; muestra(n); } } else fun=Math.max(0,fun-dt*2.2);
+  velo.material.opacity=fun; velo.visible=fun>0;
+  const f0=fase; fase=(fase+dt/PER)%1; const sis=step(0,.12,fase)*(1-step(.32,.46,fase));
+  if(f0>fase) golpe(46,0,.7,.2); if(f0<.36&&fase>=.36) golpe(68,0,.45,.13);
+  uni.uBeat.value=quieto?0:sis;
+  if(act){ const oa=fase>.42||fase<.02?1:0, os=fase>.06&&fase<.36?1:0; ab+=(oa-ab)*Math.min(1,dt*9); ar+=(os-ar)*Math.min(1,dt*11);
+    act.av?.forEach(v=>v.set(ab)); act.sl?.forEach(v=>v.set(ar)); act.up(dt,sis);
+    if(act.giro) act.giro.rotation.y+=(giro-act.giro.rotation.y)*Math.min(1,dt*8); }
+  if(renderer.xr.isPresenting) mandosUp(dt);
+  else { camera.rotation.set(pit,yaw,0); camera.position.set(act?.giro?-.34:0,0,act?.giro?.55:0); }
+  renderer.render(scene,camera);
+}
+const inicia=d=>{ if(d&&Array.isArray(d.r)&&d.r.length===STOPS.length){ st.r=d.r; } medida(); setTimeout(()=>{ muestra(d&&d.i>0&&d.i<STOPS.length?d.i:0); medida(); $('cargando').remove(); document.body.classList.add('listo'); renderer.setAnimationLoop(marco);
+  let q=['ra','rv','pa','alv','la','lv','ao']; const sig=()=>{ const n=q.shift(); if(n){ if(!renderer.xr.isPresenting||n) sala(n); setTimeout(sig,250); } }; setTimeout(sig,900); },30); };
+window.claude?.hot?.ready?window.claude.hot.ready(inicia):inicia(window.claude?.hot?.data??{});
+</script>
+</body></html>

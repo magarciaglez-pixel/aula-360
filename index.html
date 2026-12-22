@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aula 360: experiencias de realidad virtual para Secundaria</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Experiencias 360 para gafas de realidad virtual, ordenadas por materias del currículo de la ESO en Canarias. Se abren sin cuenta ni instalación.">
+<meta property="og:title" content="Aula 360: experiencias de realidad virtual para Secundaria">
+<meta property="og:description" content="Ordenadas por materias del currículo de la ESO en Canarias. Se abren sin cuenta ni instalación.">
+<meta property="og:type" content="website"><meta property="og:image" content="fuentes/compartir.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3f8f'/%3E%3Cpath d='M5 11h22v11h-7l-2.5-4h-3L12 22H5z' fill='%23ffcf33'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Rubik;src:url(fuentes/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#10233f,#eef3fa);--soft:light-dark(#4a5b74,#aebcd0);--blue:light-dark(#0b4bb3,#8db8ff);--campo:#0b3f8f;--sol:#ffcf33;--fill:light-dark(#e9f0fb,#17263d);--line:light-dark(#c9d6ea,#2c405f)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h2{font-size:34px;font-weight:650}h3{font-size:19px;font-weight:600}p{margin:0}
+a{color:var(--blue)}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button,select,input,.b{font:500 16px/1.2 Rubik,"Segoe UI",Roboto,sans-serif;min-height:46px;border-radius:10px;border:0;padding:12px 18px;cursor:pointer}
+.b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--fill);color:var(--ink)}.b:hover{background:var(--line)}
+.b.p{background:var(--sol);color:#10233f}.b.p:hover{background:#f2bd12}
+:focus-visible{outline:3px solid #e0641a;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--campo);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.top div{padding:clamp(32px,6vw,76px) clamp(16px,4vw,48px) clamp(32px,6vw,76px) max(clamp(16px,4vw,40px),calc((100vw - 1160px)/2))}
+.top b{display:block;font-size:19px;font-weight:600;color:var(--sol);margin-bottom:14px}
+.top h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;font-weight:700;margin-bottom:16px}
+.top p{font-size:18px;max-width:46ch}.top img{width:100%;height:100%;object-fit:cover;object-position:42% 50%;display:block;min-height:230px}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}.top img{height:240px;order:-1}.top div{padding-block:26px 32px}}
+</style>
+<header class="top">
+  <div><b>Aula 360</b><h1>Experiencias de realidad virtual para Secundaria</h1><p>Visitas en 360 grados ordenadas por materias del currículo de la ESO en Canarias. Se abren con gafas Meta Quest, en el ordenador o en la pizarra digital, sin cuenta ni instalación.</p></div>
+  <img src="fuentes/cabecera.jpg" alt="Escena de una de las visitas: un astronauta trabaja en el exterior de la Estación Espacial Internacional" width="1600" height="900">
+</header>
+<main>
+<style>
+.bus{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:14px 18px;align-items:end;padding-block:34px 8px}
+.bus label,.bus legend{font-weight:500;font-size:15px;display:block;margin-bottom:6px;padding:0}.bus fieldset{border:0;margin:0;padding:0}
+.bus input,.bus select{width:100%;margin:0;height:48px;display:block;background:var(--bg);color:var(--ink);border:2px solid var(--line);cursor:auto}
+.cur{display:flex;gap:6px}.cur button{background:var(--fill);color:var(--ink);padding:12px 15px}.cur button[aria-pressed=true]{background:var(--campo);color:#fff}
+.est{display:flex;gap:16px;align-items:center;flex-wrap:wrap;min-height:46px;color:var(--soft)}
+@media(max-width:800px){.bus{grid-template-columns:minmax(0,1fr)}}
+.ex{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);padding-block:30px 44px;border-top:2px solid var(--line)}
+.ex:first-child{border-top:0;padding-top:10px}
+.ex img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:16px;display:block}
+.ex h2{margin-bottom:10px}.ex .r{font-size:18px}.dat{color:var(--soft);margin-top:10px}
+.enc{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}.enc b{font-weight:600}.enc span{display:block;color:var(--soft)}
+.ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding-block:10px;color:var(--blue)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}dt{font-weight:600}dd{margin:0}.av{margin-top:12px;background:light-dark(#fff1c2,#3b3212);padding:12px 16px;border-radius:10px}
+.nada{padding-block:26px 50px;font-size:18px}
+@media(max-width:800px){.ex{grid-template-columns:minmax(0,1fr)}h2{font-size:28px}.ac .b{flex:1 1 100%}}
+</style>
+<section class="w" aria-label="Buscar experiencias">
+  <div class="bus">
+    <div><label for="q">Buscar</label><input id="q" type="search" placeholder="Por ejemplo, gravedad o sangre" autocomplete="off"></div>
+    <div><label for="mat">Materia</label><select id="mat"><option value="">Todas las materias</option></select></div>
+    <fieldset><legend>Curso de la ESO</legend><div class="cur" id="cur"></div></fieldset>
+  </div>
+  <div class="est"><span id="est" role="status"></span><button id="lim" class="b" hidden>Quitar filtros</button></div>
+</section>
+<section class="w" id="lista" aria-label="Experiencias"></section>
+<style>
+.mats{background:var(--campo);color:#fff;padding-block:52px 60px}.mats h2{margin-bottom:8px}.mats>div>p{max-width:66ch;margin-bottom:28px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:30px 36px}.gr h3{color:var(--sol);margin-bottom:8px}
+.gr ul{list-style:none;margin:0;padding:0}.gr li a,.gr li span{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff38;color:#fff;text-decoration:none;min-height:44px;align-items:center}
+.gr a b{background:var(--sol);color:#10233f;border-radius:99px;min-width:28px;text-align:center;padding:1px 9px;font-weight:600}.gr a:hover{text-decoration:underline}.gr li span{color:#c3d5f3}
+</style>
+<section class="mats" id="materias"><div class="w"><h2>Todas las materias</h2><p>Las que tienen número ya cuentan con alguna experiencia. El resto se irá completando.</p><div class="gr" id="gr"></div></div></section>
+<style>
+.uso{padding-block:54px 30px}.uso h2{margin-bottom:24px}.pas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 44px}.pas h3{margin-bottom:6px}
+footer{padding-block:24px 48px;color:var(--soft);font-size:15px}footer p{max-width:86ch}footer p+p{margin-top:8px}
+#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#10233f;color:#fff;padding:12px 20px;border-radius:10px;max-width:calc(100% - 32px)}
+</style>
+<section class="w uso"><h2>Cómo usarlas en clase</h2><div class="pas">
+  <div><h3>Con gafas Meta Quest</h3><p>Abre esta página en el navegador de las gafas, elige una experiencia y pulsa «Entrar con las gafas». También puedes pulsar aquí «Enviar a mis Quest»: hay que iniciar sesión con la cuenta de Meta de las gafas.</p></div>
+  <div><h3>Sin gafas</h3><p>Las mismas visitas funcionan en el ordenador, la tableta o la pizarra digital. Se arrastra para mirar y se pulsan los botones.</p></div>
+  <div><h3>Con seguridad</h3><p>Hazlas en turnos cortos y con el alumnado sentado. Si alguien se marea, sigue en pantalla. Consulta antes la edad mínima y las indicaciones de salud del fabricante.</p></div>
+</div></section>
+</main>
+<footer class="w"><p>Las materias y sus cursos proceden de la <a href="https://www.gobiernodecanarias.org/educacion/web/secundaria/informacion/ordenacion-curriculo/curriculos-de-la-educacion-secundaria-obligatoria-eso/">relación de currículos de la ESO en Canarias</a>. El encaje de cada experiencia es una propuesta: contrástalo con tu programación.</p><p>Los modelos 3D son recreaciones didácticas simplificadas, creadas con ayuda de IA. Este sitio no es una página oficial del Gobierno de Canarias. No pide datos ni usa cookies.</p></footer>
+<div id="msg" role="status" hidden></div>
+<noscript><p class="w">Para ver el catálogo hace falta activar JavaScript. Accesos directos: <a href="experiencias/estacion-espacial/">Estación Espacial Internacional</a> y <a href="experiencias/corazon/">Corazón</a>.</p></noscript>
+<script src="catalogo.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), M = Object.fromEntries(MATERIAS.map(m => [m[0], m])), f = { q: '', mat: '', cur: 0 };
+const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), cursos = c => c.length > 1 ? c.slice(0, -1).map(n => n + '.º').join(', ') + ' y ' + c.at(-1) + '.º' : c[0] + '.º';
+const url = e => new URL('experiencias/' + e.id + '/', location.href.split('#')[0]).href, cuenta = id => EXPERIENCIAS.filter(e => e.encaje.some(x => x[0] == id)).length;
+const grupos = [...new Set(MATERIAS.map(m => m[3]))];
+$('mat').insertAdjacentHTML('beforeend', grupos.map(g => `<optgroup label="${g}">${MATERIAS.filter(m => m[3] == g).map(m => `<option value="${m[0]}">${m[1]}${cuenta(m[0]) ? ` (${cuenta(m[0])})` : ''}</option>`).join('')}</optgroup>`).join(''));
+$('cur').innerHTML = [1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}.º</button>`).join('');
+$('gr').innerHTML = grupos.map(g => `<div><h3>${g}</h3><ul>${MATERIAS.filter(m => m[3] == g).map(m => cuenta(m[0]) ? `<li><a href="#${m[0]}">${m[1]} <b aria-label="${cuenta(m[0])} ${cuenta(m[0]) == 1 ? 'experiencia' : 'experiencias'}">${cuenta(m[0])}</b></a></li>` : `<li><span>${m[1]}</span></li>`).join('')}</ul></div>`).join('');
+const ficha = e => `<article class="ex" id="ver-${e.id}"><a href="experiencias/${e.id}/" tabindex="-1" aria-hidden="true"><img src="experiencias/${e.id}/portada.jpg" alt="${e.alt}" width="960" height="600" loading="lazy"></a><div><h2>${e.titulo}</h2><p class="r">${e.resumen}</p><p class="dat">${e.datos.join(' · ')}</p>
+<div class="ac"><a class="b p" href="experiencias/${e.id}/">Abrir la experiencia</a><a class="b" href="https://www.oculus.com/open_url/?url=${encodeURIComponent(url(e))}" target="_blank" rel="noopener">Enviar a mis Quest</a><button class="b" data-c="${e.id}">Copiar enlace</button></div>
+<ul class="enc">${e.encaje.map(x => `<li><b>${M[x[0]][1]}, ${cursos(x[1])}</b><span>${x[2]}</span></li>`).join('')}</ul>
+<details><summary>Ideas para la clase</summary><dl>${e.clase.map(c => `<dt>${c[0]}</dt><dd>${c[1]}</dd>`).join('')}</dl>${e.aviso ? `<p class="av">${e.aviso}</p>` : ''}</details></div></article>`;
+function pinta() {
+  const q = plano(f.q.trim()), r = EXPERIENCIAS.filter(e => e.encaje.some(x => (!f.mat || x[0] == f.mat) && (!f.cur || x[1].includes(f.cur))) && (!q || q.split(/\s+/).every(p => plano([e.titulo, e.resumen, ...e.datos, ...e.encaje.map(x => M[x[0]][1] + ' ' + x[2]), ...e.clase.flat()].join(' ')).includes(p))));
+  $('lista').innerHTML = r.length ? r.map(ficha).join('') : '<p class="nada">Todavía no hay experiencias con esos filtros. Prueba con otra materia u otro curso.</p>';
+  const hay = f.q || f.mat || f.cur; $('est').textContent = `${r.length} ${r.length == 1 ? 'experiencia' : 'experiencias'}${f.mat ? ' de ' + M[f.mat][1] : ''}${f.cur ? ' para ' + f.cur + '.º de ESO' : ''}`; $('lim').hidden = !hay;
+  $('mat').value = f.mat; document.querySelectorAll('#cur button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n == f.cur));
+}
+const ruta = baja => { const h = location.hash.slice(1); if (M[h]) { f.mat = h; f.q = $('q').value = ''; f.cur = 0; pinta(); if (baja) document.querySelector('.bus').scrollIntoView(); } };
+$('q').oninput = e => { f.q = e.target.value; pinta(); };
+$('mat').onchange = e => { f.mat = e.target.value; history.replaceState(null, '', f.mat ? '#' + f.mat : location.pathname + location.search); pinta(); };
+$('cur').onclick = e => { const n = +e.target.dataset.n; if (n) { f.cur = f.cur == n ? 0 : n; pinta(); } };
+$('lim').onclick = () => { f.q = $('q').value = ''; f.mat = ''; f.cur = 0; history.replaceState(null, '', location.pathname + location.search); pinta(); $('q').focus(); };
+let tm; $('lista').onclick = async e => { const id = e.target.dataset.c; if (!id) return; const u = url({ id }); let t = 'Enlace copiado'; try { await navigator.clipboard.writeText(u); } catch { t = u; } $('msg').textContent = t; $('msg').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('msg').hidden = true, 4000); };
+addEventListener('hashchange', () => ruta(true)); pinta(); ruta(false);
+}
+</script>
+</body>
+</html>
