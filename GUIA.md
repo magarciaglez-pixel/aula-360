@@ -22,9 +22,22 @@ Cada recurso es una visita inmersiva en 3D (WebXR) para alumnado de la ESO, de 1
 - Escala real en metros. Los ojos están en `ojo` (1,6 m sobre el suelo). Nada a menos de 0,6 m.
 - Detalle a tres distancias: cerca (0,6–3 m), medio y fondo. Un poco de movimiento por parada (agua, polvo, máquinas, animales), nunca de la cámara: marea.
 - La luz crea ambiente: una fuente principal clara y relleno suave. Ni quemado ni plano.
-- Límites por vista: 450.000 triángulos y 140 llamadas de dibujo. Une piezas con `Lote` y repite con `dispersar`. Archivo final de menos de 5 MB.
-- Sin nada externo: ni fuentes, ni scripts, ni imágenes remotas. Texturas dibujadas con `lienzo` o en el sombreador. Solo imágenes de dominio público, con su procedencia en `FUENTES.md`.
-- Nada de personajes, logotipos, obras con derechos ni caras de personas reales. Las personas históricas se nombran en los textos; si hace falta una figura, que sea genérica y sencilla.
+- Límites por vista: 450.000 triángulos y 140 llamadas de dibujo. Une piezas con `Lote` y repite con `dispersar`. Archivo final de menos de 12 MB.
+- Sin nada externo al abrir la visita: fuentes, scripts e imágenes van dentro del archivo.
+- Nada de personajes, logotipos, obras con derechos de autor ni fotografías de personas reconocibles (los retratos pintados o esculpidos de dominio público sí). Las personas históricas se nombran en los textos; si hace falta una figura, que sea genérica y sencilla.
+
+## Realismo
+
+La visita tiene que parecerse al lugar real todo lo posible.
+
+- **Lo que existe se muestra con imágenes reales.** En un museo, los cuadros son reproducciones reales de esas obras; lo mismo con mapas, manuscritos, mosaicos, murales, partituras, fotos de la Luna o del fondo marino. **Nunca dibujes una imitación de una obra real ni la hagas pasar por auténtica.**
+- **Búscalas y bájalas** con `node herramientas/imagen.mjs buscar "…"` y `bajar <id> <nombre> "File:…" [ancho]`: guarda la imagen y sus créditos. También valen las colecciones abiertas de museos y NASA; entonces rellena `creditos.json` a mano.
+- **Licencias:** solo dominio público, CC0, CC BY o CC BY-SA. Una obra es de dominio público en España si su autor murió hace más de 80 años, así que Picasso, Dalí o Miró no se pueden usar. Mira cada imagen antes de usarla y comprueba que es la obra que dices.
+- **Fidelidad:** no recortes, deformes ni retoques las obras. Usa `cuadro({ img, ancho, alto })` con sus medidas reales y confirma en qué museo y sala están. Si reúnes obras de sitios distintos, dilo en la introducción.
+- **Escenarios:** si hay una foto esférica de 360° real, libre y de calidad (4096×2048 o más), úsala con `panorama(img)`. Si no, modela el lugar a partir de fotos y planos reales: proporciones, materiales, colores y luz. Las texturas de piedra, madera o tierra, mejor de fotografías libres.
+- **Detalle:** bordes redondeados, desgaste, variación de color, sombras de contacto y objetos propios del lugar. Evita superficies lisas y formas básicas sin trabajar.
+- **Lo que no se puede fotografiar** (una célula, un átomo, la Roma antigua) se reconstruye con rigor, y la introducción dice que es una recreación.
+- **Si la red bloquea las imágenes**, no elijas un tema que dependa de ellas (museos, arte, manuscritos): haz otro que se pueda modelar bien. Dilo en el mensaje final: «No he podido descargar imágenes reales porque la red no lo permite».
 
 ## Textos
 

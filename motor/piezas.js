@@ -42,3 +42,14 @@ export function ruido() {                    // ruido repetible para dar detalle
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let o = 0, k = .5; for (const { n, v } of L) { const u = x / N * n, w = y / N * n, i = u | 0, j = w | 0, f = s(u - i), g = s(w - j), i1 = (i + 1) % n, j1 = (j + 1) % n; o += k * ((v[j * n + i] * (1 - f) + v[j * n + i1] * f) * (1 - g) + (v[j1 * n + i] * (1 - f) + v[j1 * n + i1] * f) * g); k *= .5; } a.set([o * 255, o * 255, o * 255, 255], (y * N + x) * 4); }
   const t = new T.DataTexture(a, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
+// ---------- imágenes reales (impórtalas: import foto from './foto.jpg') ----------
+/** Textura de una foto incluida en el recurso */
+export function textura(src, alCargar) { const t = new T.TextureLoader().load(src, alCargar); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+/** Obra colgada, con medidas reales en metros y mirando hacia +Z. marco: color o null. La imagen no se recorta ni se deforma: ancho/alto deben ser los de la obra */
+export function cuadro({ img, ancho, alto, marco = 0x6b4a22, grueso = .07 }) {
+  const g = new T.Group(), o = new T.Mesh(new T.PlaneGeometry(ancho, alto), new T.MeshStandardMaterial({ map: textura(img), roughness: .75 })); o.position.z = .03; g.add(o);
+  if (marco !== null) { const m = new T.MeshStandardMaterial({ color: marco, roughness: .45, metalness: .25 }), p = (w, h, x, y) => { const b = new T.Mesh(new T.BoxGeometry(w, h, .06), m); b.position.set(x, y, .03); g.add(b); }; p(ancho + grueso * 2, grueso, 0, alto / 2 + grueso / 2); p(ancho + grueso * 2, grueso, 0, -alto / 2 - grueso / 2); p(grueso, alto, ancho / 2 + grueso / 2, 0); p(grueso, alto, -ancho / 2 - grueso / 2, 0); }
+  return g;
+}
+/** Foto esférica real de 360° (equirrectangular 2:1) como escenario completo. giro en radianes */
+export function panorama(img, giro = 0) { const m = new T.Mesh(new T.SphereGeometry(500, 64, 40).scale(-1, 1, 1), new T.MeshBasicMaterial({ map: textura(img), depthWrite: false, depthTest: false, fog: false, toneMapped: false })); m.rotation.y = giro; m.renderOrder = -20; m.frustumCulled = false; return m; }

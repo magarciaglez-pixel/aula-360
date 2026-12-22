@@ -1,0 +1,16 @@
+// Imágenes reales con licencia libre, de Wikimedia Commons.
+//   node herramientas/imagen.mjs buscar "Las Meninas Velázquez"
+//   node herramientas/imagen.mjs bajar <id> <nombre> "File:Título exacto.jpg" [ancho: 960, 1280, 1920 o 3840]
+// «bajar» guarda fuente/<id>/<nombre>.jpg y anota autor, licencia y origen en fuente/<id>/creditos.json
+import { execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path';
+const [orden, ...a] = process.argv.slice(2), raiz = path.resolve(import.meta.dirname, '..'), UA = 'Aula360/1.0 (https://github.com/magarciaglez-pixel/aula-360)';
+const curl = (...x) => { try { return execFileSync('curl', ['-sSfL', '--max-time', '90', '-A', UA, ...x], { maxBuffer: 1e8 }); } catch (e) { console.error('No se puede acceder a Wikimedia. Si la red lo bloquea, hay que permitir los dominios en los ajustes de Claude (mira GUIA.md, «Realismo»).\n' + e.stderr); process.exit(2); } };
+const api = p => JSON.parse(curl('-G', 'https://commons.wikimedia.org/w/api.php', ...Object.entries({ action: 'query', format: 'json', formatversion: 2, prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', ...p }).flatMap(([k, v]) => ['--data-urlencode', `${k}=${v}`]))).query?.pages || [];
+export const libre = l => /^(cc0|public domain|pd|no restrictions|cc by(-sa)? [\d.]+)/i.test(l || '');
+const txt = h => (h || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim(), datos = p => { const i = p.imageinfo[0], m = i.extmetadata || {}; return { titulo: p.title, w: i.width, h: i.height, mime: i.mime, licencia: txt(m.LicenseShortName?.value), autor: txt(m.Artist?.value).slice(0, 160), obra: txt(m.ObjectName?.value) || p.title.slice(5), fecha: txt(m.DateTimeOriginal?.value).slice(0, 60), url: i.descriptionurl, mini: i.thumburl || i.url }; };
+if (orden === 'buscar') { for (const d of api({ generator: 'search', gsrsearch: a[0] + ' filetype:bitmap', gsrnamespace: 6, gsrlimit: 15 }).filter(p => p.imageinfo).map(datos)) console.log(`${libre(d.licencia) ? 'LIBRE ' : 'NO USAR'} ${d.w}×${d.h}  ${d.titulo}\n        ${d.licencia} · ${d.autor}`); }
+else if (orden === 'bajar') {
+  const [id, nombre, titulo, ancho = '1920'] = a; const dir = `${raiz}/fuente/${id}`; if (!/^[a-z0-9-]+$/.test(nombre || '') || !fs.existsSync(dir)) { console.error('Uso: bajar <id> <nombre> "File:…" [ancho]'); process.exit(1); }
+  const p = api({ titles: titulo, iiurlwidth: ancho })[0]; if (!p?.imageinfo) { console.error('No existe: ' + titulo); process.exit(1); } const d = datos(p); if (!libre(d.licencia)) { console.error('Licencia no válida: ' + d.licencia); process.exit(1); }
+  const f = `${nombre}.${/png$/.test(d.mini.split('?')[0].toLowerCase()) ? 'png' : 'jpg'}`; curl('-o', `${dir}/${f}`, d.mini); const c = `${dir}/creditos.json`, l = fs.existsSync(c) ? JSON.parse(fs.readFileSync(c)) : []; fs.writeFileSync(c, JSON.stringify([...l.filter(x => x.archivo !== f), { archivo: f, obra: d.obra, autor: d.autor || 'Autoría desconocida', licencia: d.licencia, url: d.url }], null, 2) + '\n'); console.log(`${f} · ${d.w}×${d.h} original · proporción ${(d.w / d.h).toFixed(3)} · ${d.licencia}`);
+} else if (orden) { console.error('Órdenes: buscar, bajar'); process.exit(1); }

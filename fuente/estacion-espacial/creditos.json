@@ -1,0 +1,5 @@
+[
+  { "archivo": "tierra.jpg", "obra": "La Tierra de día (Blue Marble)", "autor": "NASA", "licencia": "Public domain", "url": "https://visibleearth.nasa.gov/collection/1484/blue-marble" },
+  { "archivo": "noche.jpg", "obra": "La Tierra de noche (Black Marble)", "autor": "NASA", "licencia": "Public domain", "url": "https://github.com/vasturiano/three-globe" },
+  { "archivo": "nubes.jpg", "obra": "Mapa de nubes", "autor": "Incluido en three-globe, de Vasco Asturiano", "licencia": "MIT", "url": "https://github.com/vasturiano/three-globe" }
+]
