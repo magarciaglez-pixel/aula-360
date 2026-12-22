@@ -1,17 +1,16 @@
 # Aula 360
 
-Repositorio de experiencias 360 para gafas de realidad virtual, ordenadas por materias del currículo de la ESO en Canarias.
+Experiencias 360 para gafas de realidad virtual, ordenadas por materias del currículo de la ESO en Canarias, con autoevaluación.
 
-## Añadir una experiencia
+**Web:** https://magarciaglez-pixel.github.io/aula-360/
 
-1. Crea `experiencias/<id>/` con su `index.html` (un solo archivo, sin dependencias externas) y una `portada.jpg` de 960×600.
-2. Añade su ficha al principio de `EXPERIENCIAS`, en `catalogo.js`.
-3. Guarda los cambios en la rama `main`: la web se actualiza sola en uno o dos minutos.
+- `catalogo.js`: las fichas de la web.
+- `experiencias/<id>/`: lo que se publica de cada recurso.
+- `fuente/<id>/`: su código y sus textos.
+- `GUIA.md`: cómo se crea un recurso. `TEMAS.md`: ideas pendientes.
 
-`fuente/` contiene el código legible de cada experiencia. No es una página oficial del Gobierno de Canarias.
+No es una página oficial del Gobierno de Canarias.
 
 ## Créditos
 
-- three.js, licencia MIT.
-- Tipografías Rubik y Barlow, licencia SIL OFL.
-- Imágenes de la Tierra: NASA (Blue Marble y Black Marble).
+three.js (MIT) · Rubik y Barlow (SIL OFL) · Imágenes de la Tierra: NASA (Blue Marble y Black Marble).

@@ -1,6 +1,7 @@
 // Modelos 3D de la estación. Cada parada devuelve { grupo, ojo, giro, puntos, puertas, tierra, anim }.
 import * as T from 'three';
-import { V, at, R, seed, Lote, lienzo, atlas, casco, celdas } from './piezas.js';
+import { V, at, R, seed, Lote, lienzo } from '../../motor/piezas.js';
+import { atlas, casco, celdas } from './texturas.js';
 
 const M = {};
 export function materiales() {
@@ -128,7 +129,7 @@ function exterior() {                        // x = estribor(+)/babor(−), y = 
 const sol = (e, d) => { const v = V(...d).normalize(); e.sol.position.copy(v).multiplyScalar(60); return v; };
 
 export const ESCENAS = {
-  llegada() { const e = exterior(), s = V(-.55, .6, -.75); return { grupo: e.G, ojo: V(34, 13, -62), giro: 2.62, incl: -.06, exterior: true, env: .12, entrar: () => sol(e, s.toArray()), sol: s, tierra: { abajo: V(0, -1, 0), avance: V(0, 0, -1), lat: 30, lon: -32, grados: 7 },
+  llegada() { const e = exterior(), s = V(-.55, .6, -.75); return { grupo: e.G, ojo: V(34, 13, -62), giro: 2.62, incl: -.06, exterior: true, sonido: 'silencio', env: .12, entrar: () => sol(e, s.toArray()), sol: s, tierra: { abajo: V(0, -1, 0), avance: V(0, 0, -1), lat: 30, lon: -32, grados: 7 },
     puntos: [V(-28, 6, 18), V(-1, 1, -9), V(40, 5.5, -1)], puertas: { sig: V(0, -2.5, -22) } }; },
   unity() { seed(31); const { G, L } = modulo({ z0: -3, z1: 2.6, plan: [[10, 1, 5, 15, 1, 3], [1, 15, 13, 1, 5, 1], [14, 10, 10, 1, 7, 5], [11, 11, 1, 11, 15, 11]], libre: '2-1 2-2 ' });
     const t = at(.32, -.42, -1.55); L.rbox(M.mate, .85, .035, 1.25, .015, t, 0xdadcd8); for (const x of [-.3, .3]) for (const z of [-.45, .45]) L.bar(M.metal, V(.32 + x, -.44, -1.55 + z), V(.32 + x * .8, -1.1, -1.55 + z), .02, 0xaab0b3);
@@ -199,6 +200,6 @@ export const ESCENAS = {
     tapa(L, .85, 1); L.fin(G); const hl = new T.HemisphereLight(0xeaf3ff, 0x8a94a0, .55), pt = new T.PointLight(0x9cc6ff, 1.5, 4, 1.5); pt.position.set(0, 0, -.9); G.add(hl, pt);
     return { grupo: G, ojo: V(0, 0, 0), giro: 0, env: .22, sol: V(-.5, .25, 1), tierra: { abajo: V(0, 0, -1), avance: V(0, 1, 0), lat: 26.9, lon: -17, grados: 9 }, puntos: [V(.52, .3, -1.35), V(-.12, -.08, -1.6), V(-.95, .55, -.85)], puertas: { sig: V(1, -.36, -.62), ant: V(0, 0, .85) } }; },
   paseo() { const e = exterior(), s = V(.35, .75, -.8), a = astronauta(); a.position.set(15.1, 8.05, -5.2); const G = new T.Group(); G.add(a); const cu = new T.MeshStandardMaterial({ color: 0xe9e6da, roughness: .6 }); let ca = null; const pt = V(), fr = V(17.6, 6.78, -2.55);
-    return { grupo: e.G, extra: G, ojo: V(19.2, 7.9, -4.3), giro: 1.0, incl: -.1, exterior: true, env: .14, entrar: () => sol(e, s.toArray()), sol: s, tierra: { abajo: V(0, -1, 0), avance: V(0, 0, -1), lat: 8, lon: -76, grados: 8 }, puntos: [pt, V(13.2, 13, -7.3), V(8, 6.9, -2.6)], puertas: { ant: V(4, 1, 5) },
+    return { grupo: e.G, extra: G, ojo: V(19.2, 7.9, -4.3), giro: 1.0, incl: -.1, exterior: true, sonido: 'respiracion', env: .14, entrar: () => sol(e, s.toArray()), sol: s, tierra: { abajo: V(0, -1, 0), avance: V(0, 0, -1), lat: 8, lon: -76, grados: 8 }, puntos: [pt, V(13.2, 13, -7.3), V(8, 6.9, -2.6)], puertas: { ant: V(4, 1, 5) },
       anim(t) { a.position.y = 8.05 + Math.sin(t * .35) * .1; a.position.x = 15.1 + Math.sin(t * .21) * .09; a.rotation.set(.12 + Math.sin(t * .3) * .05, 1.35 + Math.sin(t * .17) * .16, .08 * Math.sin(t * .25)); pt.copy(a.position).add(V(.25, -.5, -.1)); if (!ca || (t * 15 | 0) != ca.k) { const k = t * 15 | 0, h = V(0, -.25, -.1).applyEuler(a.rotation).add(a.position), c = new T.CatmullRomCurve3([h, h.clone().add(V(.5, -.5 + Math.sin(t * .4) * .06, .5)), fr.clone().add(V(-.7, .35, -.3)), fr]), g = new T.TubeGeometry(c, 26, .012, 5); if (ca) { ca.m.geometry.dispose(); ca.m.geometry = g; ca.k = k; } else { ca = { m: new T.Mesh(g, cu), k }; G.add(ca.m); } } } }; }
 };

@@ -1,5 +1,6 @@
 // Textos de la visita. Cambia aquí cualquier frase, pregunta o respuesta.
 // Cada parada: nombre, lugar, intro, puntos (3), reto { p: pregunta, o: opciones, ok: índice de la correcta, e: explicación }
+export const META = { id: 'estacion-espacial', titulo: 'Visita a la Estación Espacial Internacional', entrada: 'Entra en los módulos, asómate a la Cúpula y sal a dar un paseo espacial. Son nueve paradas, con un reto en cada una.' };
 export const PARADAS = [
   { id: 'llegada', nombre: 'Llegada', lugar: 'Fuera de la estación',
     intro: 'Flotas frente a la Estación Espacial Internacional, a unos 400 km de altura. Viaja a 27.600 km/h. Mira a tu alrededor y debajo de ti: ahí está la Tierra.',

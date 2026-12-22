@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Autoevaluación · Aula 360</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3f8f'/%3E%3Cpath d='M5 11h22v11h-7l-2.5-4h-3L12 22H5z' fill='%23ffcf33'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Actividades interactivas de autoevaluación de las experiencias de Aula 360, para alumnado de la ESO. No piden datos ni guardan respuestas.">
+<style>
+@font-face{font-family:Rubik;src:url(../fuentes/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#10233f,#eef3fa);--soft:light-dark(#4a5b74,#aebcd0);--blue:light-dark(#0b4bb3,#8db8ff);--campo:#0b3f8f;--sol:#ffcf33;--fill:light-dark(#e9f0fb,#17263d);--line:light-dark(#c9d6ea,#2c405f);--si:#1a7d49;--no:#b3341f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.12;margin:0;text-wrap:balance}p{margin:0}a{color:var(--blue)}
+.w{max-width:820px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
+header{background:var(--campo);color:#fff;padding-block:22px 26px}header a{color:var(--sol);font-weight:600}header h1{font-size:clamp(28px,5vw,40px);margin-top:8px}
+button,.b{font:500 17px/1.3 Rubik,"Segoe UI",Roboto,sans-serif;min-height:48px;padding:12px 18px;border:2px solid transparent;border-radius:10px;background:var(--fill);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:hover:not(:disabled),.b:hover{border-color:var(--blue)}button:disabled{cursor:default}.p,.p:hover{background:var(--sol);color:#10233f}.p:disabled{opacity:.45}
+:focus-visible{outline:3px solid #e0641a;outline-offset:2px}[hidden]{display:none!important}
+.barra{height:10px;border-radius:9px;background:var(--fill);margin-block:24px 8px;overflow:hidden}.barra i{display:block;height:100%;background:var(--sol);transition:width .3s}
+.n{color:var(--soft);font-size:15px}
+#act h2{font-size:clamp(22px,3.6vw,28px);margin:14px 0 6px}.ay{color:var(--soft);margin-bottom:18px}
+.ops{display:grid;gap:10px}.ops button{justify-content:flex-start;text-align:left}
+[aria-pressed=true]{background:var(--campo);color:#fff}.si,.si:hover{background:var(--si)!important;color:#fff!important}.no,.no:hover{background:var(--no)!important;color:#fff!important}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.dos button{width:100%;height:100%;text-align:left;justify-content:flex-start}
+ol.res{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}ol.res button{width:100%;justify-content:flex-start;text-align:left}ol.res b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--sol);color:#10233f;display:grid;place-items:center}
+.vac{border:2px dashed var(--line);border-radius:10px;min-height:48px;padding:11px 18px;color:var(--soft)}
+.cl{display:grid;gap:12px}.cl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}.cl span{display:flex;gap:8px;flex-wrap:wrap}
+#fb{margin-top:20px;padding:16px 18px;border-radius:12px;background:var(--fill)}#fb b{display:block;font-size:19px;margin-bottom:4px}
+.pie{display:flex;gap:10px;flex-wrap:wrap;padding-block:22px 60px}
+.nota{font-size:clamp(52px,12vw,84px);font-weight:700;line-height:1;margin:26px 0 8px}
+.rep{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}.rep li{border-left:0;padding:14px 16px;border-radius:12px;background:var(--fill)}.rep small{font-size:15px;color:var(--soft);display:block}
+.lis{list-style:none;padding:0;margin:26px 0 60px;display:grid;gap:12px}.lis a{display:block;padding:18px;border-radius:12px;background:var(--fill);color:var(--ink);text-decoration:none;font-weight:600;font-size:19px}.lis small{display:block;font-weight:400;font-size:16px;color:var(--soft)}
+@media(max-width:560px){.cl>div{grid-template-columns:minmax(0,1fr)}.dos{gap:8px}.dos button{padding:10px;font-size:15px}.pie>*{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="../">Aula 360</a><h1 id="tit">Autoevaluación</h1></div></header>
+<main class="w" id="zona"></main>
+<noscript><p class="w">Para hacer la autoevaluación hace falta activar JavaScript.</p></noscript>
+<script src="../catalogo.js"></script>
+<script>
+{
+/* Los datos están en experiencias/<id>/autoevaluacion.js. Tipos: opcion, vf, ordenar, parejas y clasificar. */
+const Z = document.getElementById('zona'), id = new URLSearchParams(location.search).get('r') || '', E = EXPERIENCIAS.find(e => e.id === id);
+const el = (t, p = {}, ...h) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p)) k in e ? e[k] = v : e.setAttribute(k, v); e.append(...h.filter(x => x != null)); return e; };
+const mezcla = a => { const b = a.map((v, i) => i); do for (let i = b.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [b[i], b[j]] = [b[j], b[i]]; } while (b.length > 2 && b.every((v, i) => v === i)); return b; };
+const AYUDA = { opcion: 'Elige una respuesta.', vf: '¿Es verdadero o falso?', ordenar: 'Pulsa los pasos en orden. Pulsa uno ya colocado para quitarlo.', parejas: 'Pulsa un elemento de la izquierda y después su pareja de la derecha.', clasificar: 'Elige un grupo para cada elemento.' };
+let D, cola, i, notas;
+
+/* Cada tipo devuelve { nodo, listo(), corrige() → acierto } y avisa con cambia() */
+const TIPOS = {
+  opcion(a, cambia) { let s = -1; const bs = []; const n = el('div', { className: 'ops' }, ...mezcla(a.o).map(k => { const b = el('button', { type: 'button', textContent: a.o[k], 'aria-pressed': 'false', onclick() { s = k; bs.forEach(([x, j]) => x.setAttribute('aria-pressed', j === k)); cambia(); } }); bs.push([b, k]); return b; }));
+    return { nodo: n, listo: () => s >= 0, corrige() { bs.forEach(([b, k]) => { b.disabled = true; b.removeAttribute('aria-pressed'); if (k === a.ok) { b.classList.add('si'); b.append(' · Correcta'); } else if (k === s) { b.classList.add('no'); b.append(' · Tu respuesta'); } }); return s === a.ok; } }; },
+  vf(a, cambia) { let s = null; const bs = [true, false].map(v => el('button', { type: 'button', textContent: v ? 'Verdadero' : 'Falso', 'aria-pressed': 'false', onclick() { s = v; bs.forEach((b, j) => b.setAttribute('aria-pressed', !j === v)); cambia(); } }));
+    return { nodo: el('div', { className: 'dos' }, ...bs), listo: () => s !== null, corrige() { bs.forEach((b, j) => { b.disabled = true; b.removeAttribute('aria-pressed'); if (!j === a.ok) { b.classList.add('si'); b.append(' · Correcta'); } else if (!j === s) { b.classList.add('no'); b.append(' · Tu respuesta'); } }); return s === a.ok; } }; },
+  ordenar(a, cambia) { let r = [], fin = false; const or = mezcla(a.pasos), res = el('ol', { className: 'res' }), ops = el('div', { className: 'ops' });
+    const pinta = () => { res.replaceChildren(...(r.length ? r.map((k, n) => el('li', {}, el('button', { type: 'button', disabled: fin, className: fin ? (k === n ? 'si' : 'no') : '', onclick() { r = r.filter(x => x !== k); pinta(); cambia(); } }, el('b', { textContent: n + 1 }), a.pasos[k] + (fin && k !== n ? ` · Iba en el puesto ${k + 1}` : '')))) : [el('li', { className: 'vac', textContent: 'Aquí irá tu orden' })])); ops.replaceChildren(...or.filter(k => !r.includes(k)).map(k => el('button', { type: 'button', textContent: a.pasos[k], onclick() { r.push(k); pinta(); cambia(); } }))); }; pinta();
+    return { nodo: el('div', {}, res, ops), listo: () => r.length === a.pasos.length, corrige() { fin = true; pinta(); return r.every((k, n) => k === n); } }; },
+  parejas(a, cambia) { const der = mezcla(a.pares), un = {}; let s = -1, fin = false; const n = el('div', { className: 'dos' });
+    const pinta = () => { n.replaceChildren(...a.pares.flatMap((p, f) => { const d = der[f], du = Object.keys(un).find(k => un[k] === d), num = k => k + 1;
+      return [el('button', { type: 'button', disabled: fin, 'aria-pressed': String(s === f), className: fin ? (un[f] === f ? 'si' : 'no') : '', onclick() { s = f; delete un[f]; pinta(); cambia(); } }, `${num(f)}. ${p[0]}`), el('button', { type: 'button', disabled: fin, className: fin ? (+du === d ? 'si' : 'no') : '', onclick() { if (du !== undefined) delete un[du]; if (s >= 0) { un[s] = d; s = a.pares.findIndex((_, k) => !(k in un)); } pinta(); cambia(); } }, (du !== undefined ? `${num(+du)}. ` : '') + a.pares[d][1] + (fin && +du !== d ? ` · Va con ${num(d)}` : ''))]; })); }; s = 0; pinta();
+    return { nodo: n, listo: () => Object.keys(un).length === a.pares.length, corrige() { fin = true; s = -1; pinta(); return a.pares.every((_, k) => un[k] === k); } }; },
+  clasificar(a, cambia) { const r = {}, or = mezcla(a.items); let fin = false; const n = el('div', { className: 'cl' });
+    const pinta = () => n.replaceChildren(...or.map(k => el('div', {}, a.items[k][0], el('span', { role: 'group', 'aria-label': a.items[k][0] }, ...a.grupos.map((g, j) => el('button', { type: 'button', disabled: fin, textContent: g, 'aria-pressed': fin ? null : String(r[k] === j), className: fin ? (j === a.items[k][1] ? 'si' : r[k] === j ? 'no' : '') : '', onclick() { r[k] = j; pinta(); cambia(); } })))))); pinta();
+    return { nodo: n, listo: () => Object.keys(r).length === a.items.length, corrige() { fin = true; pinta(); return a.items.every((x, k) => r[k] === x[1]); } }; }
+};
+function empieza(lista) { cola = lista; i = 0; if (!notas || lista.length === D.actividades.length) notas = {}; muestra(); }
+function muestra() {
+  const a = D.actividades[cola[i]], fb = el('div', { id: 'fb', role: 'status', hidden: true }), ok = el('button', { type: 'button', className: 'p', textContent: 'Comprobar', disabled: true });
+  const t = TIPOS[a.t](a, () => { ok.disabled = !t.listo(); }), h = el('h2', { textContent: a.p, tabIndex: -1 });
+  ok.onclick = () => { const b = t.corrige(); notas[cola[i]] = b; fb.replaceChildren(el('b', { textContent: b ? '¡Correcto!' : 'Todavía no' }), a.e); fb.hidden = false; ok.replaceWith(sig); sig.focus(); };
+  const sig = el('button', { type: 'button', className: 'p', textContent: i + 1 < cola.length ? 'Siguiente' : 'Ver mi resultado', onclick() { ++i < cola.length ? muestra() : fin(); } });
+  Z.replaceChildren(el('div', { className: 'barra' }, el('i', { style: `width:${i / cola.length * 100}%` })), el('p', { className: 'n', textContent: `Actividad ${i + 1} de ${cola.length}` }), el('section', { id: 'act' }, h, el('p', { className: 'ay', textContent: AYUDA[a.t] }), t.nodo, fb), el('div', { className: 'pie' }, ok)); if (i || empezado) h.focus({ preventScroll: true }); empezado = true; scrollTo(0, 0);
+}
+let empezado = false;
+function fin() {
+  const T = D.actividades.length, b = Object.values(notas).filter(Boolean).length, mal = D.actividades.map((_, k) => k).filter(k => !notas[k]), h = el('h2', { textContent: b === T ? '¡Lo tienes dominado!' : b >= T * .6 ? 'Vas por buen camino' : 'Vale la pena repetir la visita', tabIndex: -1 });
+  const copia = el('button', { type: 'button', textContent: 'Copiar mi resultado', async onclick() { const s = `${E.titulo}. Autoevaluación: ${b} de ${T} correctas (${new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}).`; try { await navigator.clipboard.writeText(s); copia.textContent = 'Copiado'; } catch { copia.replaceWith(el('p', { textContent: s })); } } });
+  Z.replaceChildren(...[el('p', { className: 'nota', textContent: `${b} de ${T}` }), h, el('p', { className: 'n', textContent: 'Solo lo ves tú: la página no guarda ni envía tus respuestas.' }),
+    mal.length ? el('ul', { className: 'rep' }, ...mal.map(k => el('li', {}, D.actividades[k].p, el('small', { textContent: 'Repásalo en la parada: ' + D.actividades[k].parada })))) : null,
+    el('div', { className: 'pie' }, mal.length ? el('button', { type: 'button', className: 'p', textContent: `Repetir las que he fallado (${mal.length})`, onclick: () => empieza(mal) }) : null, el('a', { className: 'b' + (mal.length ? '' : ' p'), href: `../experiencias/${id}/`, textContent: 'Volver a la visita' }), el('button', { type: 'button', textContent: 'Empezar de cero', onclick: () => empieza(D.actividades.map((_, k) => k)) }), copia)].filter(Boolean)); h.focus({ preventScroll: true }); scrollTo(0, 0);
+}
+if (E) {
+  document.title = 'Autoevaluación: ' + E.titulo; document.getElementById('tit').textContent = 'Autoevaluación: ' + E.titulo;
+  document.body.append(el('script', { src: `../experiencias/${E.id}/autoevaluacion.js`, onload() { D = AUTOEVALUACION; empieza(D.actividades.map((_, k) => k)); }, onerror() { Z.replaceChildren(el('p', { className: 'pie', textContent: 'No se ha podido cargar la actividad. Recarga la página.' })); } }));
+} else Z.replaceChildren(el('p', { textContent: 'Elige la experiencia que has visitado.', style: 'margin-top:26px' }), el('ul', { className: 'lis' }, ...EXPERIENCIAS.map(e => el('li', {}, el('a', { href: '?r=' + e.id }, e.titulo, el('small', { textContent: e.encaje.map(x => MATERIAS.find(m => m[0] === x[0])[1]).join(', ') }))))));
+}
+</script>
+</body>
+</html>

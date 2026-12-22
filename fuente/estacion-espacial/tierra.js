@@ -1,10 +1,13 @@
 // La Tierra vista desde la órbita: superficie, nubes, noche, reflejo del Sol y atmósfera.
 import * as T from 'three';
-import { V, ruido } from './piezas.js';
+import dia from './tierra.jpg';
+import noche from './noche.jpg';
+import nubes from './nubes.jpg';
+import { V, ruido } from '../../motor/piezas.js';
 const RT = 6371, ALT = 900, RAD = Math.PI / 180;
 export function crearTierra(manager) {
-  const L = new T.TextureLoader(manager), tx = (f, srgb = true) => { const t = L.load(new URL(f, import.meta.url).href); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = T.RepeatWrapping; return t; };
-  const u = { dia: { value: tx('./tierra.jpg') }, noche: { value: tx('./noche.jpg') }, nubes: { value: tx('./nubes.jpg', false) }, ru: { value: ruido() }, sol: { value: V(1, 0, 0) }, cen: { value: V(0, 0, 0) } };
+  const L = new T.TextureLoader(manager), tx = (f, srgb = true) => { const t = L.load(f); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = T.RepeatWrapping; return t; };
+  const u = { dia: { value: tx(dia) }, noche: { value: tx(noche) }, nubes: { value: tx(nubes, false) }, ru: { value: ruido() }, sol: { value: V(1, 0, 0) }, cen: { value: V(0, 0, 0) } };
   const mat = new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vu; varying vec3 n, w; void main(){ vu=uv; n=normalize(mat3(modelMatrix)*normal); vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`,
     fragmentShader: `uniform sampler2D dia,noche,nubes,ru; uniform vec3 sol; varying vec2 vu; varying vec3 n,w;

@@ -1,6 +1,4 @@
-/* CATÁLOGO DE EXPERIENCIAS
-   Para añadir una: 1) crea la carpeta experiencias/<id>/ con su index.html y su portada.jpg (960×600);
-   2) copia un bloque de EXPERIENCIAS, cambia los datos y ponlo el primero de la lista. */
+/* CATÁLOGO DE EXPERIENCIAS. Los recursos nuevos van los primeros de EXPERIENCIAS. Cómo se crean: GUIA.md */
 const MATERIAS = [
   // id, nombre, cursos, grupo (los grupos solo ordenan la página; las materias son las del currículo de la ESO en Canarias)
   ['biologia-y-geologia', 'Biología y Geología', [1, 3, 4], 'Ciencias y tecnología'],
