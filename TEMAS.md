@@ -4,6 +4,7 @@ Son sugerencias; se pueden elegir otros. Formato: tema — materia principal.
 
 ## Hechos
 
+- Dentro de un piano de cola — Música (2026-12-23)
 - Estación Espacial Internacional — Física y Química (2026-12-22)
 - Interior del corazón — Biología y Geología (2026-12-21)
 
@@ -34,7 +35,6 @@ Son sugerencias; se pueden elegir otros. Formato: tema — materia principal.
 - El viaje de un mensaje por internet — Cultura y Ciudadanía Digital
 - Un aerogenerador por dentro — Tecnología
 - Una casa que ahorra energía — Tecnología y Digitalización
-- El interior de un piano y cómo suena — Música
 - Una orquesta por dentro — Música
 - Luz, color y perspectiva en un taller renacentista — Educación Plástica, Visual y Audiovisual
 - Los músculos y las articulaciones en movimiento — Educación Física

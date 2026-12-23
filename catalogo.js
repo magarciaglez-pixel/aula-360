@@ -28,6 +28,23 @@ const MATERIAS = [
 
 const EXPERIENCIAS = [
   {
+    id: 'interior-piano', titulo: 'Dentro de un piano de cola', fecha: '2026-12-23',
+    alt: 'Interior de un piano de cola visto desde muy cerca: cuerdas, apagadores negros y barras doradas',
+    resumen: 'El alumnado encoge hasta los 8 centímetros, camina por las teclas, ve golpear un macillo a cámara lenta y descubre de dónde sale el sonido.',
+    datos: ['8 paradas', '24 puntos de información', '8 retos con sello', 'Con sonido'],
+    encaje: [
+      ['musica', [1, 2, 3, 4], 'Cómo suena un piano, sus partes, los pedales, la dinámica y su historia.'],
+      ['fisica-y-quimica', [2, 4], 'Vibración, frecuencia y transmisión del sonido.'],
+      ['tecnologia-y-digitalizacion', [1, 2, 3], 'Palancas y mecanismos: de la tecla al macillo.'],
+      ['historia-y-geografia-de-canarias', [3], 'Teobaldo Power, los «Cantos canarios» y el himno de Canarias.']
+    ],
+    clase: [
+      ['Antes', 'Pregunta si el piano es un instrumento de cuerda o de percusión. Cada pareja escribe una razón.'],
+      ['Durante', 'Una persona lleva las gafas y describe lo que ve; el resto la sigue en pantalla y dibuja el camino que va de la tecla al aire.'],
+      ['Después', 'Estirad una goma elástica al aire y luego sobre una caja. Explicad la diferencia con las palabras «puente» y «tabla armónica».']
+    ]
+  },
+  {
     id: 'estacion-espacial', titulo: 'Visita a la Estación Espacial Internacional', fecha: '2026-12-22',
     alt: 'Vista desde la Cúpula de la estación: el estrecho de Gibraltar y la península ibérica',
     resumen: 'El alumnado recorre los módulos por dentro, se asoma a la Cúpula mientras sobrevuela Canarias y termina con un paseo espacial.',
