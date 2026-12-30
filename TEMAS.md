@@ -4,6 +4,7 @@ Son sugerencias; se pueden elegir otros. Formato: tema — materia principal.
 
 ## Hechos
 
+- Dentro de un aerogenerador — Tecnología (2026-12-30)
 - Dentro de un piano de cola — Música (2026-12-23)
 - Estación Espacial Internacional — Física y Química (2026-12-22)
 - Interior del corazón — Biología y Geología (2026-12-21)
@@ -33,7 +34,6 @@ Son sugerencias; se pueden elegir otros. Formato: tema — materia principal.
 - París y sus barrios, con vocabulario en francés — Segunda Lengua Extranjera
 - Dentro de un ordenador — Digitalización
 - El viaje de un mensaje por internet — Cultura y Ciudadanía Digital
-- Un aerogenerador por dentro — Tecnología
 - Una casa que ahorra energía — Tecnología y Digitalización
 - Una orquesta por dentro — Música
 - Luz, color y perspectiva en un taller renacentista — Educación Plástica, Visual y Audiovisual

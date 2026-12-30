@@ -28,6 +28,25 @@ const MATERIAS = [
 
 const EXPERIENCIAS = [
   {
+    id: 'interior-aerogenerador', titulo: 'Dentro de un aerogenerador', fecha: '2026-12-30',
+    alt: 'Aerogenerador blanco de tres palas en una llanura seca junto a la costa, con montañas al fondo',
+    resumen: 'El alumnado entra en la torre, sube a la góndola, se mete entre engranajes y bobinas, sale al techo y termina en el depósito de Gorona del Viento, en El Hierro.',
+    datos: ['8 paradas', '24 puntos de información', '8 retos con sello', 'Con engranajes en movimiento'],
+    encaje: [
+      ['tecnologia', [4], 'Transformación de la energía, multiplicadora, control automático y energías renovables.'],
+      ['tecnologia-y-digitalizacion', [2, 3], 'Engranajes y relación de transmisión; estructuras y materiales.'],
+      ['fisica-y-quimica', [2, 3, 4], 'Energía, inducción electromagnética, tensión y corriente.'],
+      ['historia-y-geografia-de-canarias', [3], 'La energía en las islas: El Hierro y su central hidroeólica.'],
+      ['matematicas', [2, 3], 'Proporciones con dientes y vueltas, y potencias.']
+    ],
+    clase: [
+      ['Antes', 'Pregunta qué hay dentro de un aerogenerador y si gira por un motor. Cada pareja dibuja su idea.'],
+      ['Durante', 'Una persona lleva las gafas y describe lo que ve; el resto la sigue en pantalla y ordena el camino de la energía.'],
+      ['Después', 'Contad los dientes del plato y de los piñones de una bicicleta. Calculad las vueltas de la rueda por pedalada y comparad con la multiplicadora.']
+    ],
+    aviso: 'Una parada está sobre la góndola, a unos 80 metros de altura. Avísalo antes a quien tenga vértigo; se puede saltar desde el mapa.'
+  },
+  {
     id: 'interior-piano', titulo: 'Dentro de un piano de cola', fecha: '2026-12-23',
     alt: 'Interior de un piano de cola visto desde muy cerca: cuerdas, apagadores negros y barras doradas',
     resumen: 'El alumnado encoge hasta los 8 centímetros, camina por las teclas, ve golpear un macillo a cámara lenta y descubre de dónde sale el sonido.',
